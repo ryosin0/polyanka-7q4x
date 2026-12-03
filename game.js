@@ -78,7 +78,7 @@ function home() {
   const btn = all ? ['end', 'Посмотреть результаты'] : next ? ['next', 'Помочь ' + NAMES[next][1]] : ['letter', 'Написать письмо'];
   app.innerHTML = `<section class="home"><div class="glade">${scene(n)}<header><h1>${c.title}</h1></header>${pals}</div>
     <div class="panel"><p>${text}</p><button class="btn" data-act="${btn[0]}" data-who="${next || ''}">${btn[1]}</button>
-    ${installed ? '' : '<button class="link" data-act="install">Поставить на телефон иконкой</button>'}</div></section>`;
+    ${installed ? '' : '<button class="link" data-act="install">Поставить иконкой на экран</button>'}</div></section>`;
 }
 function start(who) {
   const list = ofPal(chapter(), who), left = list.filter(t => !isDone(t));
@@ -90,7 +90,7 @@ const topBar = () => {
   return `<div class="top"><button class="x" data-act="home" aria-label="На полянку"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" stroke="#1d4a43" stroke-width="3.5" stroke-linecap="round"/></svg></button>
     <div class="prog" role="img" aria-label="${n} из ${all}">${Array.from({ length: all }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</div></div>`;
 };
-const talk = (who, mood, say) => `<div class="talk"><div id="face">${creature(who, mood, ofPal(chapter(), who).every(isDone))}</div><p class="say" lang="en">${say}</p></div>`;
+const talk = (who, mood, say) => `<div class="talk side">${scene(0, false)}<div id="face">${creature(who, mood, ofPal(chapter(), who).every(isDone))}</div><p class="say" lang="en">${say}</p></div>`;
 const typing = 'autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" lang="en"';
 
 function task() {
@@ -102,10 +102,10 @@ function task() {
   const input = t.type === 'pick'
     ? `<div class="opts" lang="en">${t.options.map((o, i) => `<button class="opt" data-act="pick" data-i="${i}">${o}</button>`).join('')}</div>`
     : `<textarea id="answer" rows="1" enterkeyhint="done" aria-label="Твой ответ" placeholder="${t.type === 'gap' ? 'одно слово' : t.pre ? 'продолжи фразу' : 'вся фраза'}" ${typing}></textarea>`;
-  app.innerHTML = `<section class="page">${topBar()}${talk(t.who, t.who === 'pim' ? 'sad' : 'idle', t.say)}
-    <h2 class="ask">${t.ask}</h2>${sound}${line}${input}<div id="fb" aria-live="polite"></div>
+  app.innerHTML = `<section class="page split">${topBar()}${talk(t.who, t.who === 'pim' ? 'sad' : 'idle', t.say)}
+    <div class="work"><h2 class="ask">${t.ask}</h2>${sound}${line}${input}<div id="fb" aria-live="polite"></div>
     <div id="go">${t.type === 'pick' ? '' : '<button class="btn" data-act="check">Проверить</button>'}
-    <div class="row">${t.audio && t.type === 'pick' ? '<button class="link" data-act="text">Показать текст</button>' : ''}<button class="link" data-act="skip">Не знаю</button></div></div></section>`;
+    <div class="row">${t.audio && t.type === 'pick' ? '<button class="link" data-act="text">Показать текст</button>' : ''}<button class="link" data-act="skip">Не знаю</button></div></div></div></section>`;
 }
 const mood = m => { const f = $('#face'); if (f) f.innerHTML = creature(cur.list[cur.i].who, m, false); };
 function miss(near) {
@@ -141,9 +141,9 @@ function forward() {
 const words = s => (s.match(/[a-z]+(?:['’][a-z]+)*/gi) || []).length;
 function letter(t) {
   cur.rec = S.log[t.id] || (S.log[t.id] = { tries: [] });
-  app.innerHTML = `<section class="page">${topBar()}${talk(t.who, 'idle', t.say)}<h2 class="ask">${t.ask}</h2>
+  app.innerHTML = `<section class="page split">${topBar()}${talk(t.who, 'idle', t.say)}<div class="work"><h2 class="ask">${t.ask}</h2>
     <textarea id="answer" class="big" aria-label="Письмо" ${typing}>${esc(cur.rec.text || t.start)}</textarea>
-    <div class="checks" id="checks"></div><button class="btn" id="post" data-act="send">Отправить письмо</button></section>`;
+    <div class="checks" id="checks"></div><button class="btn" id="post" data-act="send">Отправить письмо</button></div></section>`;
   letterChecks();
 }
 function letterChecks() {
@@ -157,23 +157,23 @@ function sendLetter() {
   const t = cur.list[cur.i];
   cur.rec.done = true;
   save();
-  app.innerHTML = `<section class="page">${topBar()}<div class="talk"><div>${creature('thistle', 'happy')}</div><p class="say" lang="en">${t.reply}</p></div>
-    <h2 class="ask">Сравни своё письмо с примером</h2><div class="note"><b>Твоё письмо</b><span class="pre" lang="en">${esc(cur.rec.text)}</span></div>
+  app.innerHTML = `<section class="page split">${topBar()}<div class="talk side">${scene(0, false)}<div id="face">${creature('thistle', 'happy')}</div><p class="say" lang="en">${t.reply}</p></div>
+    <div class="work"><h2 class="ask">Сравни своё письмо с примером</h2><div class="note"><b>Твоё письмо</b><span class="pre" lang="en">${esc(cur.rec.text)}</span></div>
     <div class="note ok"><b>Пример</b><span class="pre" lang="en">${t.sample}</span></div>
-    <button class="btn" data-act="end">На чаепитие</button><div class="row"><button class="link" data-act="ai">Скопировать для проверки в ИИ-чате</button></div></section>`;
+    <button class="btn" data-act="end">На чаепитие</button><div class="row"><button class="link" data-act="ai">Скопировать для проверки в ИИ-чате</button></div></div></section>`;
 }
 
 /* ---------- финал и отчёт ---------- */
 const RESULT = { first: 'сразу', second: 'со второй', fail: 'повторим', dispute: 'на проверке' };
 function end() {
   const c = chapter();
-  app.innerHTML = `<section class="page"><div class="party">${scene(0)}
+  app.innerHTML = `<section class="page split"><div class="party side">${scene(0)}<div class="crew">
     <div style="left:-3%;bottom:52px">${creature('nutmeg', 'happy', true)}</div><div style="left:33%;bottom:74px">${creature('thistle', 'happy')}</div><div style="right:-2%;bottom:52px">${creature('dot', 'happy', true)}</div>
-    <div style="left:12%;bottom:0;width:30%">${creature('pim', 'happy', true)}</div><div class="tea" style="left:48%">${teapot()}</div></div>
-    <h1>Глава пройдена!</h1><p>Отправь результаты, и следующие уровни сделают специально под тебя.</p>
+    <div style="left:12%;bottom:0;width:30%">${creature('pim', 'happy', true)}</div><div class="tea" style="left:48%">${teapot()}</div></div></div>
+    <div class="work"><h1>Глава пройдена!</h1><p>Отправь результаты, и следующие уровни сделают специально под тебя.</p>
     <button class="btn" data-act="share">Отправить результаты</button>
     <ul class="list">${c.tasks.filter(t => t.type !== 'letter').map(t => `<li><span>${t.topic}</span><span>${RESULT[S.log[t.id].result]}</span></li>`).join('')}</ul>
-    <button class="btn alt" data-act="home">На полянку</button></section>`;
+    <button class="btn alt" data-act="home">На полянку</button></div></section>`;
 }
 function report() {
   const c = chapter();
@@ -203,7 +203,7 @@ async function install() {
   const steps = /android/i.test(navigator.userAgent)
     ? ['Открой эту страницу в Chrome.', 'Нажми три точки вверху справа.', 'Выбери «Установить приложение» или «Добавить на главный экран».']
     : ['Открой эту страницу в Safari.', 'Нажми «Поделиться» (квадрат со стрелкой, иногда он спрятан под тремя точками).', 'Выбери «На экран „Домой“» и нажми «Добавить».'];
-  dlg.innerHTML = `<h2>Иконка на телефоне</h2><ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol><button class="btn" data-act="close">Понятно</button>`;
+  dlg.innerHTML = `<h2>Иконка на экране</h2><ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol><button class="btn" data-act="close">Понятно</button>`;
   dlg.showModal();
 }
 
@@ -249,6 +249,8 @@ app.addEventListener('input', e => {
   e.target.style.height = 'auto';
   e.target.style.height = e.target.scrollHeight + 4 + 'px';
 });
+
+addEventListener('resize', () => { if ($('.home')) home(); });
 
 home();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

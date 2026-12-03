@@ -71,20 +71,33 @@ const teapot = () => `<svg viewBox="0 0 160 120" aria-hidden="true">
 
 // Полянка: за каждое решённое задание вырастает цветок
 const SPOTS = [[58, 430], [330, 428], [92, 500], [300, 500], [60, 540], [336, 544], [196, 372], [152, 404], [254, 410], [196, 548]];
-function scene(count) {
+const isWide = () => innerWidth >= 700 && innerHeight >= 600;
+const RIDGE = [x => 230 + 18 * Math.sin(x / 70 + 1.1), x => 297 + 12 * Math.sin(x / 95 + 2), x => 357 + 13 * Math.sin(x / 115 + 1.4)];
+function ridge(f, dy) {
+  let d = '';
+  for (let x = -720; x <= 1110; x += 15) d += `${d ? 'L' : 'M'}${x} ${(f(x) + dy).toFixed(1)}`;
+  return d;
+}
+function scene(count, house = true) {
   const tree = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-6" y="-10" width="12" height="34" rx="4" fill="#8a5a3c"/>${fluff(0, -42, 32, 42, 12, c)}${stitch(0, -42, 23, 32)}</g>`;
-  const hill = (d, e, c) => `<path d="${d}" fill="${c}"/><path d="${e}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-dasharray="8 7" stroke-linecap="round"/>`;
+  const hill = (f, c) => `<path d="${ridge(f, 0)}V562H-720Z" fill="${c}"/><path d="${ridge(f, 10)}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-dasharray="8 7" stroke-linecap="round"/>`;
+  const side = Array.from({ length: 18 }, (_, i) => {
+    const n = i >> 1, x = i % 2 ? 452 + n * 74 : -62 - n * 74;
+    return n % 4 === 2 ? '' : tree(x, Math.round(RIDGE[0](x) + 24), .66 + (i * 7 % 5) * .09, i % 3 ? '#4c9f7c' : '#3f8a6c');
+  }).join('');
+  // на широком экране цветы расходятся по всей поляне
+  const k = isWide() ? Math.max(1, innerWidth / (innerHeight - 150) / .696 * .9) : 1;
   return `<svg class="scene" viewBox="0 0 390 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  <rect y="-600" width="390" height="1160" fill="#bfe8ea"/>
+  <rect x="-720" y="-600" width="1830" height="1162" fill="#bfe8ea"/>
   <circle cx="324" cy="144" r="32" fill="#f7c548"/>${stitch(324, 144, 24, 24)}
-  ${fluff(112, 138, 42, 15, 11, '#fff')}${fluff(250, 172, 28, 10, 9, '#fff')}
-  ${hill('M0 250Q90 190 200 236T390 214V560H0Z', 'M0 260Q90 200 200 246T390 224', '#93d1b4')}
-  ${tree(64, 262, .9, '#4c9f7c')}${tree(112, 270, .66, '#3f8a6c')}${tree(334, 262, 1, '#4c9f7c')}${tree(288, 272, .64, '#3f8a6c')}
-  ${hill('M0 312Q120 262 240 290T390 284V560H0Z', 'M0 322Q120 272 240 300T390 294', '#6dbb86')}
-  <g><path d="M170 250h54l6 62q-33 8 -66 0z" fill="#fff3dc"/><path d="M144 256q4 -66 53 -66t53 66q-53 16 -106 0z" fill="#cc2e5e"/>
+  ${[[112, 138, 42, 15], [250, 172, 28, 10], [-130, 150, 46, 16], [540, 120, 48, 16], [-390, 120, 40, 14], [760, 160, 40, 14]].map(c => fluff(...c, 11, '#fff')).join('')}
+  ${hill(RIDGE[0], '#93d1b4')}
+  ${side}${tree(64, 262, .9, '#4c9f7c')}${tree(112, 270, .66, '#3f8a6c')}${tree(334, 262, 1, '#4c9f7c')}${tree(288, 272, .64, '#3f8a6c')}
+  ${hill(RIDGE[1], '#6dbb86')}
+  ${house ? `<g><path d="M170 250h54l6 62q-33 8 -66 0z" fill="#fff3dc"/><path d="M144 256q4 -66 53 -66t53 66q-53 16 -106 0z" fill="#cc2e5e"/>
   <circle cx="178" cy="226" r="8" fill="#fff"/><circle cx="212" cy="216" r="10" fill="#fff"/><circle cx="226" cy="243" r="6" fill="#fff"/>
-  <path d="M186 314v-26q11 -16 22 0v26z" fill="#8a5a3c"/><circle cx="203" cy="301" r="2" fill="#f7c548"/></g>
-  ${hill('M0 372Q110 326 220 350T390 338V560H0Z', 'M0 383Q110 337 220 361T390 349', '#93d47c')}
-  ${SPOTS.map((p, i) => i < count ? `<path d="M${p[0]} ${p[1]}v18" stroke="#3f8a52" stroke-width="4" stroke-linecap="round"/>${flower(p[0], p[1], 9, ['#ff8fab', '#fff', '#b49df0'][i % 3])}` : '').join('')}
+  <path d="M186 314v-26q11 -16 22 0v26z" fill="#8a5a3c"/><circle cx="203" cy="301" r="2" fill="#f7c548"/></g>` : ''}
+  ${hill(RIDGE[2], '#93d47c')}
+  ${SPOTS.map((p, i) => { const x = Math.round(195 + (p[0] - 195) * k), y = p[1]; return i < count ? `<path d="M${x} ${y}v18" stroke="#3f8a52" stroke-width="4" stroke-linecap="round"/>${flower(x, y, 9, ['#ff8fab', '#fff', '#b49df0'][i % 3])}` : ''; }).join('')}
   </svg>`;
 }
