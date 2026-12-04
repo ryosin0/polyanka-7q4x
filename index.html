@@ -105,6 +105,39 @@ dialog::backdrop{background:rgb(29 74 67/.6)}
 dialog h2{font-size:23px;margin-bottom:10px}
 dialog ol{margin:0 0 18px;padding-left:22px;display:grid;gap:8px}
 @media(max-height:700px){h1{font-size:28px}.pal{width:31%}.panel{gap:10px;padding-top:14px}.talk{grid-template-columns:92px minmax(0,1fr)}}
+.tiles,.built,.fix{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.tile{min-height:48px;padding:8px 15px;border:2px solid #7fae8b;border-radius:14px;background:#fff;font-size:18px;font-weight:800}
+.tile.used{opacity:.22}
+.tile.bad{background:#f2dcd2;color:#7c5563;text-decoration:line-through}
+.built{min-height:72px;align-items:center;padding:11px;margin-bottom:14px;border:2px dashed #7fae8b;border-radius:16px}
+.built span{color:var(--soft);padding-left:6px}
+.right u{text-decoration-thickness:3px;text-underline-offset:4px}
+.clue{font-size:18px;line-height:1.5}
+/* второй мир: мох, кора, туман */
+body.world{--pine:#2f3527;--ink:#29291d;--mint:#ece6cd;--berry:#9c4327;--berry2:#65270f;--sun:#e0a63c;--soft:#5f5b42}
+.world .btn{outline:none;border-radius:30px 22px 34px 20px/24px 32px 22px 30px}
+.world .btn:focus-visible{outline:3px solid var(--pine);outline-offset:2px}
+.world .btn.alt{background:#faf5e2;box-shadow:0 5px 0 #c3b88f}
+.world .btn:disabled{background:#8f8a74;box-shadow:0 5px 0 #6f6a55}
+.world .say,.world .note,.world textarea,.world .opt,.world .tile,.world .pal b{background:#fbf7e8}
+.world .say::before{border-right-color:#fbf7e8}
+.world textarea,.world .opt,.world .tile,.world .built{border-color:#a1976a}
+.world .note.ok,.world .opt.good{background:#dbe2a6;border-color:#71812f}
+.world .note.hint{background:#f4d88e}
+.world .opt.bad,.world .tile.bad{background:#eedacb;border-color:#cdb09b;color:#74543f}
+.world .prog i{background:#cfc7a2}
+.world .prog i.on{background:var(--sun)}
+.world .list li{border-color:#c3b88f}
+.fog{position:absolute;inset:0;background:linear-gradient(#dedab5,#b9c4a6 55%,#8fa99c)}
+.talk .fog{display:none}
+.islet{position:absolute;width:120px;opacity:.4;animation:bob 7s ease-in-out infinite}
+.islet.a{left:-3%;top:17%}
+.islet.b{right:-2%;top:9%;width:84px;animation-delay:-3s}
+.stage{position:absolute;left:50%;top:55%;width:min(108vw,560px,calc(100vh - 250px));aspect-ratio:1;transform:translate(-50%,-50%)}
+.place{display:block;width:100%}
+.stage .pal{width:29%;max-width:none}
+.pal.done b{background:#f2cf7c!important}
+.walker{position:absolute;width:13%;pointer-events:none;animation:bob 2.2s ease-in-out infinite}
 /* айпад и другие большие экраны */
 @media(min-width:700px) and (min-height:600px){
 body{font-size:20px}
@@ -119,7 +152,7 @@ h1{font-size:46px}
 .pal.dot{right:6%}
 .pal.pim{left:calc(50% - var(--w)/2)}
 .panel{grid-template-columns:minmax(0,1fr) minmax(0,400px);align-items:center;gap:12px 36px;padding:24px max(40px,calc(50% - 480px)) calc(24px + env(safe-area-inset-bottom,0px))}
-.panel .link{grid-column:2}
+.panel .row{grid-column:1/-1}
 .split{display:grid;grid-template:auto 340px minmax(0,1fr)/minmax(0,1fr);gap:0;padding:0;overflow:hidden}
 .split .top{grid-row:1;padding:calc(16px + env(safe-area-inset-top,0px)) 40px 16px}
 .split .side{grid-row:2;position:relative;margin:0;height:auto;overflow:hidden}
@@ -138,6 +171,18 @@ textarea.big{min-height:270px;font-size:21px}
 .checks{font-size:19px}
 .checks span::before{margin-top:6px}
 .prog i{height:16px;border-radius:8px}
+.tile{min-height:60px;padding:10px 22px;font-size:23px}
+.tiles,.built,.fix{gap:12px}
+.built{min-height:90px}
+.clue{font-size:22px}
+.talk .fog{display:block}
+.talk .fog .place{position:absolute;width:420px;left:50%;top:-30px;margin-left:-60px;opacity:.5}
+.world #face::before{content:"";position:absolute;left:-28%;top:11%;width:156%;aspect-ratio:1;background:url(img/islet.webp) center/contain no-repeat}
+.world #face .cr{position:relative}
+.stage{width:min(104vw,calc(100vh - 170px))}
+.islet{width:190px}
+.islet.a{left:7%}
+.islet.b{right:8%;width:130px}
 .mid{align-items:center}
 .mid .cr{width:340px}
 .mid .btn{max-width:420px}
@@ -151,7 +196,8 @@ dialog{width:480px;padding:30px}
 .split .work{grid-area:2/2;padding:14px 40px 40px}
 .split .side:first-child+.work{padding-top:calc(36px + env(safe-area-inset-top,0px))}
 .talk{flex-direction:column-reverse;justify-content:space-between;gap:20px;padding:calc(40px + env(safe-area-inset-top,0px)) 34px 26px}
-#face{width:min(34vw,44vh);align-self:center}
+#face{width:min(30vw,40vh);align-self:center;margin-bottom:60px}
+.talk .fog .place{width:88%;left:6%;top:15%;margin:0;opacity:.45}
 .say{max-width:420px}
 .say::before{left:50%;top:100%;margin:0 0 0 -10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
 }
@@ -163,6 +209,7 @@ dialog{width:480px;padding:30px}
 <dialog id="dlg"></dialog>
 <script src="art.js"></script>
 <script src="levels.js"></script>
+<script src="levels2.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

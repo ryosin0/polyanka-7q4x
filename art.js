@@ -61,8 +61,29 @@ const BODY = {
     + el(100, 126, 52, 54, '#f3d6b3') + stitch(100, 126, 45, 47, '#a9805c', .5) + face(100, 114, m)
     + `<g fill="none" stroke="#1d4a43" stroke-width="3.5"><circle cx="80" cy="114" r="15"/><circle cx="120" cy="114" r="15"/><path d="M95 112q5 -4 10 0"/></g>`
 };
-const creature = (id, mood = 'idle', grown = false) =>
-  `<svg class="cr cr-${id}" viewBox="0 0 200 200" aria-hidden="true">${BODY[id](mood, grown)}</svg>`;
+const FACES = {
+  slip: { e: [[32, 41], [76, 38]], r: 10, m: [57, 92], w: 11, lid: '#a9a06a' },
+  vesper: { e: [[90, 50], [110, 50]], r: 8, m: [100, 68], w: 7, lid: '#cfc3a2' },
+  root: { e: [[72, 98], [128, 98]], r: 14, m: [100, 148], w: 17, lid: '#7f6040' },
+  th: { e: [[81, 115], [119, 115]], r: 11, m: [100, 143], w: 9, lid: '#cfae82', glasses: 17 },
+  hum: { e: [[87, 102], [113, 102]], r: 8, m: [100, 119], w: 6, lid: '#e0a844' },
+  moss: { e: [[80, 112], [120, 112]], r: 10, m: [100, 134], w: 8, lid: '#7f9440', file: 'pim' }
+};
+// прищур: веко закрывает верх глаза
+function slyFace(f, mood) {
+  const lv = { idle: f === FACES.moss ? .12 : .42, happy: .2, sad: .5 }[mood], r = f.r;
+  const eyes = f.e.map(([x, y]) => {
+    const d = r - 2 * r * lv, h = Math.sqrt(r * r - d * d);
+    return `<g class="eye"><circle cx="${x}" cy="${y}" r="${r}" fill="#fbf3da" stroke="#2b2018" stroke-width="1.4"/><circle cx="${x + r * .3}" cy="${y + r * .22}" r="${r * .48}" fill="#1d1713"/><circle cx="${x + r * .48}" cy="${y + r * .02}" r="${r * .15}" fill="#fff"/>
+      <path d="M${x - h} ${y - d}A${r} ${r} 0 0 1 ${x + h} ${y - d}Z" fill="${f.lid}" stroke="#2b2018" stroke-width="1.6" stroke-linejoin="round"/></g>${f.glasses ? `<circle cx="${x}" cy="${y}" r="${f.glasses}" fill="none" stroke="#3a2a1c" stroke-width="3"/>` : ''}`;
+  }).join('');
+  const [x, y] = f.m, w = f.w;
+  const mouth = mood === 'happy' ? `M${x - w} ${y - 1}Q${x} ${y + w} ${x + w} ${y - 3}` : `M${x - w} ${y + 1}Q${x + w * .3} ${y + w * .45} ${x + w} ${y - w * .4}`;
+  return eyes + `<path d="${mouth}" fill="none" stroke="#2b2018" stroke-width="2.6" stroke-linecap="round"/>`;
+}
+const creature = (id, mood = 'idle', grown = false) => FACES[id]
+  ? `<svg class="cr cr-${id}" viewBox="0 0 200 200" aria-hidden="true"><image href="img/who-${FACES[id].file || id}.webp" width="200" height="200"/>${slyFace(FACES[id], mood)}</svg>`
+  : `<svg class="cr cr-${id}" viewBox="0 0 200 200" aria-hidden="true">${BODY[id](mood, grown)}</svg>`;
 
 const teapot = () => `<svg viewBox="0 0 160 120" aria-hidden="true">
   <path d="M38 62q-26 -18 -32 -34l14 -4q8 18 26 22z" fill="#2f7fa8"/><path d="M118 46q36 -8 32 20t-36 26" fill="none" stroke="#2f7fa8" stroke-width="11"/>
