@@ -61,28 +61,39 @@ const BODY = {
     + el(100, 126, 52, 54, '#f3d6b3') + stitch(100, 126, 45, 47, '#a9805c', .5) + face(100, 114, m)
     + `<g fill="none" stroke="#1d4a43" stroke-width="3.5"><circle cx="80" cy="114" r="15"/><circle cx="120" cy="114" r="15"/><path d="M95 112q5 -4 10 0"/></g>`
 };
+// у каждого своё лицо; h: радуется
+const DARK = '#2b2018';
+const pen = (d, w = 2.6, c = DARK) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const blink = g => `<g class="eye">${g}</g>`;
 const FACES = {
-  slip: { e: [[32, 41], [76, 38]], r: 10, m: [57, 92], w: 11, lid: '#a9a06a' },
-  vesper: { e: [[90, 50], [110, 50]], r: 8, m: [100, 68], w: 7, lid: '#cfc3a2' },
-  root: { e: [[72, 98], [128, 98]], r: 14, m: [100, 148], w: 17, lid: '#7f6040' },
-  th: { e: [[81, 115], [119, 115]], r: 11, m: [100, 143], w: 9, lid: '#cfae82', glasses: 17 },
-  hum: { e: [[87, 102], [113, 102]], r: 8, m: [100, 119], w: 6, lid: '#e0a844' },
-  moss: { e: [[80, 112], [120, 112]], r: 10, m: [100, 134], w: 8, lid: '#7f9440', file: 'pim' }
+  // Слип: глаза вразнобой, один следит за тобой, другой за твоим кошельком; золотой зуб
+  slip: h => blink(`<circle cx="32" cy="41" r="12" fill="#fbf3da" stroke="${DARK}" stroke-width="1.5"/><ellipse cx="29" cy="45" rx="6" ry="2.6" fill="${DARK}"/><path d="M20.2 39A12 12 0 0 1 43.8 39Z" fill="#8f8752" stroke="${DARK}" stroke-width="1.5"/>`)
+    + `<circle cx="76" cy="38" r="9" fill="#fbf3da" stroke="${DARK}" stroke-width="1.5"/><ellipse cx="${h ? 76 : 79}" cy="${h ? 38 : 34}" rx="5" ry="2.2" fill="${DARK}"/>`
+    + (h ? `<path d="M38 88Q53 93 70 84Q67 105 52 104Q40 102 38 88Z" fill="#4f2a22" stroke="${DARK}" stroke-width="2"/><path d="M55 91l7 -2l0 7l-6 1z" fill="#f0b93a"/>`
+      : pen('M37 90Q46 97 56 91T71 84', 2.8) + '<path d="M57 91l6 -2.8l.6 6l-5.4 1.4z" fill="#f0b93a"/>'),
+  // Веспер: огромные чёрные глаза мотылька, поднятая бровь, почти нет рта
+  vesper: h => blink([[87, -14], [113, 14]].map(([x, r]) => h
+    ? `<path d="M${x - 9} 53Q${x} 42 ${x + 9} 53Q${x} 49 ${x - 9} 53Z" fill="#17110f" stroke="#17110f" stroke-width="2" stroke-linejoin="round"/>`
+    : `<g transform="rotate(${r} ${x} 50)"><ellipse cx="${x}" cy="50" rx="8.5" ry="12" fill="#17110f"/><path d="M${x - 4} 57q4 4 8 0" fill="none" stroke="#d99a3c" stroke-width="2" stroke-linecap="round"/><circle cx="${x - 2.5}" cy="44" r="2" fill="#fff"/></g>`).join(''))
+    + pen('M106 33Q115 27 122 33', 2) + pen(h ? 'M95 71Q101 75 107 68' : 'M97 72h6', 2.2),
+  // Рут: один глаз «спит», другой подглядывает; ворчливый рот
+  root: h => pen('M56 84L84 90', 6, '#4d3a22') + pen('M116 88L144 80', 6, '#4d3a22')
+    + (h ? pen('M58 104Q70 92 82 104', 3.6) + pen('M118 104Q130 92 142 104', 3.6)
+      : pen('M57 99Q70 109 83 99', 3.6) + pen('M60 106l-4 5M70 109v6M80 106l4 5', 2) + `<path d="M116 101Q130 91 144 101Q130 108 116 101Z" fill="#fbf3da" stroke="${DARK}" stroke-width="2"/><circle cx="123" cy="100.500" r="3.800" fill="${DARK}"/>`)
+    + (h ? `<path d="M70 144Q100 152 130 144Q124 172 100 172Q76 172 70 144Z" fill="#3f2418" stroke="${DARK}" stroke-width="2"/><path d="M84 148l11 1.500v9l-9 -1z" fill="#f1e4bd"/>` : pen('M72 158Q84 146 100 151T130 155', 3.6)),
+  // Тистл: крошечные виноватые глазки за большими очками, белые усы
+  th: h => [80, 120].map(x => `<circle cx="${x}" cy="114" r="18" fill="#fff" fill-opacity=".5" stroke="#3a2a1c" stroke-width="3.2"/>`).join('') + pen('M97 111Q100 108 103 111', 3, '#3a2a1c')
+    + (h ? pen('M72 116Q80 107 88 116', 3) + pen('M112 116Q120 107 128 116', 3) : blink(`<circle cx="75" cy="121" r="3.800" fill="${DARK}"/><circle cx="115" cy="121" r="3.800" fill="${DARK}"/>`))
+    + (h ? pen('M66 88Q76 82 86 86M114 86Q124 82 134 88', 3) : pen('M64 92L86 84M136 92L114 84', 3))
+    + `<path d="M100 137Q88 130 74 142Q88 148 100 141Q112 148 126 142Q112 130 100 137Z" fill="#f7f0de" stroke="#b79f7c" stroke-width="1.500"/>` + (h ? pen('M91 150Q100 159 109 150') : pen('M94 154Q100 150 106 154')),
+  // Хум: две точки и рот, который всё время гудит
+  hum: h => (h ? pen('M78 103Q84 95 90 103M110 103Q116 95 122 103', 3) : blink(`<circle cx="84" cy="101" r="4.200" fill="${DARK}"/><circle cx="116" cy="101" r="4.200" fill="${DARK}"/>`))
+    + el(76, 112, 6, 4, '#ee9a4d') + el(124, 112, 6, 4, '#ee9a4d') + `<ellipse cx="100" cy="115" rx="${h ? 7 : 4}" ry="${h ? 8 : 5}" fill="#6b3418"/>`,
+  // Пим: всё такой же наивный
+  moss: h => face(100, 114, h ? 'happy' : 'idle')
 };
-// прищур: веко закрывает верх глаза
-function slyFace(f, mood) {
-  const lv = { idle: f === FACES.moss ? .12 : .42, happy: .2, sad: .5 }[mood], r = f.r;
-  const eyes = f.e.map(([x, y]) => {
-    const d = r - 2 * r * lv, h = Math.sqrt(r * r - d * d);
-    return `<g class="eye"><circle cx="${x}" cy="${y}" r="${r}" fill="#fbf3da" stroke="#2b2018" stroke-width="1.4"/><circle cx="${x + r * .3}" cy="${y + r * .22}" r="${r * .48}" fill="#1d1713"/><circle cx="${x + r * .48}" cy="${y + r * .02}" r="${r * .15}" fill="#fff"/>
-      <path d="M${x - h} ${y - d}A${r} ${r} 0 0 1 ${x + h} ${y - d}Z" fill="${f.lid}" stroke="#2b2018" stroke-width="1.6" stroke-linejoin="round"/></g>${f.glasses ? `<circle cx="${x}" cy="${y}" r="${f.glasses}" fill="none" stroke="#3a2a1c" stroke-width="3"/>` : ''}`;
-  }).join('');
-  const [x, y] = f.m, w = f.w;
-  const mouth = mood === 'happy' ? `M${x - w} ${y - 1}Q${x} ${y + w} ${x + w} ${y - 3}` : `M${x - w} ${y + 1}Q${x + w * .3} ${y + w * .45} ${x + w} ${y - w * .4}`;
-  return eyes + `<path d="${mouth}" fill="none" stroke="#2b2018" stroke-width="2.6" stroke-linecap="round"/>`;
-}
 const creature = (id, mood = 'idle', grown = false) => FACES[id]
-  ? `<svg class="cr cr-${id}" viewBox="0 0 200 200" aria-hidden="true"><image href="img/who-${FACES[id].file || id}.webp" width="200" height="200"/>${slyFace(FACES[id], mood)}</svg>`
+  ? `<svg class="cr cr-${id}" viewBox="0 0 200 200" aria-hidden="true"><image href="img/who-${id === 'moss' ? 'pim' : id}.webp" width="200" height="200"/>${FACES[id](mood === 'happy')}</svg>`
   : `<svg class="cr cr-${id}" viewBox="0 0 200 200" aria-hidden="true">${BODY[id](mood, grown)}</svg>`;
 
 const teapot = () => `<svg viewBox="0 0 160 120" aria-hidden="true">
