@@ -113,6 +113,7 @@ dialog ol{margin:0 0 18px;padding-left:22px;display:grid;gap:8px}
 .built span{color:var(--soft);padding-left:6px}
 .right u{text-decoration-thickness:3px;text-underline-offset:4px}
 .clue{font-size:18px;line-height:1.5}
+p.note{display:block}
 /* второй мир: мох, кора, туман */
 body.world{--pine:#2f3527;--ink:#29291d;--mint:#ece6cd;--berry:#9c4327;--berry2:#65270f;--sun:#e0a63c;--soft:#5f5b42}
 .world .btn{outline:none;border-radius:30px 22px 34px 20px/24px 32px 22px 30px}
@@ -138,6 +139,25 @@ body.world{--pine:#2f3527;--ink:#29291d;--mint:#ece6cd;--berry:#9c4327;--berry2:
 .stage .pal{width:29%;max-width:none}
 .pal.done b{background:#f2cf7c!important}
 .walker{position:absolute;width:13%;pointer-events:none;animation:bob 2.2s ease-in-out infinite}
+/* имена героев: свой цвет и портретик */
+.nm{color:var(--c);font-weight:800;white-space:nowrap}
+.av{display:inline-block;width:1.3em;height:1.3em;margin-right:.2em;vertical-align:-.3em;border-radius:50%;background:#f3ead0;box-shadow:0 0 0 2px var(--c)}
+.av .eye{animation:none}
+.spk{display:block;margin-bottom:5px;font:800 .8em/1.2 Nunito,ui-rounded,system-ui,sans-serif}
+.bk{display:flex;align-items:center;gap:6px;min-height:44px;margin-right:-6px;padding:6px 12px;border:0;border-radius:14px;background:#fbf7e8;color:var(--pine);font-size:15px;font-weight:800;box-shadow:0 3px 0 #c3b88f}
+.bk svg{width:20px;height:20px}
+dialog{max-height:88vh;overflow-y:auto}
+.book{display:grid;gap:16px;margin-bottom:18px}
+.book.facts{gap:8px;padding:14px 16px;border-radius:16px;background:#f4ecd2}
+.book section{display:grid;gap:6px;padding-bottom:14px;border-bottom:2px dashed #d8cfae}
+.book h3{margin:0;font-size:1.05em}
+.book .role{color:var(--soft);font-size:.9em}
+.book .av{width:1.8em;height:1.8em;vertical-align:-.55em;margin-right:.35em}
+/* ночь на маяке */
+.night .fog{background:linear-gradient(#1b2240,#313d66 55%,#4d6185)}
+.night .glade h1{color:#f4e8c4}
+.night .islet{opacity:.22}
+.night .talk .fog .place{opacity:.6}
 /* айпад и другие большие экраны */
 @media(min-width:700px) and (min-height:600px){
 body{font-size:20px}
@@ -187,7 +207,8 @@ textarea.big{min-height:270px;font-size:21px}
 .mid .cr{width:340px}
 .mid .btn{max-width:420px}
 .crew{inset:auto auto 8px 50%;width:460px;height:270px;margin-left:-230px}
-dialog{width:480px;padding:30px}
+dialog{width:520px;padding:30px}
+.bk{font-size:18px;padding:8px 16px}
 }
 @media(min-width:900px) and (min-height:600px) and (orientation:landscape){
 .split{grid-template:auto minmax(0,1fr)/42% minmax(0,1fr)}
@@ -210,6 +231,7 @@ dialog{width:480px;padding:30px}
 <script src="art.js"></script>
 <script src="levels.js"></script>
 <script src="levels2.js"></script>
+<script src="levels3.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

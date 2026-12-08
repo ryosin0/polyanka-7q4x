@@ -3,7 +3,7 @@
    tiles: собрать фразу из слов (more: лишние слова), fix: найти ошибку [в скобках],
    choice: выбор по сюжету, где нет неправильного ответа. x, y: место на картинке в процентах. */
 CHAPTERS.push({
-  id: 'c2', world: 'shell', title: 'Улитка продаёт секреты',
+  id: 'c2', story: 'teapot', world: 'shell', title: 'Улитка продаёт секреты',
   intro: 'Мистер Тистл что-то скрывает. Улитка Слип знает что, но бесплатно не расскажет.',
   outro: 'В чайнике кто-то жил, и он гудел. Все об этом знают, и все делают вид, что нет.',
   pals: {
@@ -80,7 +80,7 @@ CHAPTERS.push({
         ['Ask him what he really wants.', '“He wants something that hums,” says Slip. “That answer was free. Don’t get used to it.”']] }
   ]
 }, {
-  id: 'c3', world: 'stump', title: 'Пень, который разучился летать',
+  id: 'c3', story: 'teapot', world: 'stump', title: 'Пень, который разучился летать',
   intro: 'На лесную капусту упал старый пень. Хозяйка пня делает вид, что спит.',
   outro: 'Когда-то пень летал, потому что внутри него кто-то гудел. Потом гудение украли. Осталось понять кто.',
   pals: {
@@ -157,7 +157,7 @@ CHAPTERS.push({
         ['Take it and cut the string.', 'Vesper laughs for the first time in years. It sounds like a door that nobody has opened for a while.']] }
   ]
 }, {
-  id: 'c4', world: 'lamp', title: 'Две правды и один чай',
+  id: 'c4', story: 'teapot', world: 'lamp', title: 'Две правды и один чай',
   intro: 'Веспер позвал всех на чай. Теперь у истории две версии, и обе подозрительные.',
   outro: 'Тистл забрал Хума, чтобы друг не улетел. Веспер собирался улететь, не попрощавшись. А самого Хума никто не спросил.',
   pals: {
@@ -232,7 +232,7 @@ CHAPTERS.push({
         ['Neither. They both left something out.', '“At last,” says Root. “Somebody who listens.” She gives you the last cake. It has a bite in it.']] }
   ]
 }, {
-  id: 'c5', world: 'pot', title: 'Что жило в чайнике',
+  id: 'c5', story: 'teapot', world: 'pot', title: 'Что жило в чайнике',
   intro: 'Вы добрались до самого чайника. Внутри темно, тепло и кто-то тихо гудит.',
   outro: 'Старые друзья снова разговаривают, а у Слип закончились секреты. Она уже ищет новые.',
   pals: {

@@ -8,6 +8,33 @@ const GLADE = {
   dot: { name: 'Dot', cta: 'Помочь Дот', head: 'Dot подрастает!', bye: 'A flower crown! You always find the right words.' }
 };
 const palsOf = c => c.pals || GLADE;
+/* герои миров: цвет имени, портрет [x, y, радиус] на картинке 200×200, другие имена */
+const PEOPLE = {
+  moss: { name: 'Pim', c: '#4d7a32', av: [100, 116, 48], also: ['Пим'] },
+  slip: { name: 'Slip', c: '#a0601e', av: [56, 62, 44], also: ['Слип'] },
+  vesper: { name: 'Vesper', c: '#5d4a96', av: [100, 58, 34], also: ['Веспер'] },
+  th: { name: 'Mr Thistle', c: '#23786a', av: [100, 118, 46], also: ['Thistle', 'Тистл'] },
+  root: { name: 'Auntie Root', c: '#7a5b22', av: [100, 112, 56], also: ['Root', 'Рут'] },
+  hum: { name: 'The Hum', c: '#c0532a', av: [100, 106, 40], also: ['the Hum', 'Хум'] },
+  wick: { name: 'Granny Wick', c: '#bf5f0c', av: [100, 92, 30], also: ['Wick', 'Уик'], role: 'свеча, смотрительница маяка' },
+  weevil: { name: 'Sergeant Weevil', c: '#2f64a8', av: [100, 64, 30], also: ['Weevil', 'Уивил'], role: 'жук, её помощник, всё записывает' },
+  brine: { name: 'Captain Brine', c: '#b02a22', av: [100, 52, 36], also: ['Brine', 'Брайн'], role: 'старый моряк, рак-отшельник в сапоге' },
+  fennel: { name: 'Lady Fennel', c: '#a43f8c', av: [100, 64, 34], also: ['Fennel', 'Феннел'], role: 'светящаяся медуза, гостья гостиницы' },
+  gloam: { name: 'Professor Gloam', c: '#7a5f1c', av: [100, 80, 36], also: ['Gloam', 'Глоум'], role: 'сова-астроном, гость гостиницы' },
+  twig: { name: 'Twig', c: '#2a7d3d', av: [100, 52, 22], also: ['Твиг'], role: 'палочник-художник, гость гостиницы' }
+};
+const NAMES = Object.entries(PEOPLE).flatMap(([id, p]) => [p.name, ...p.also].map(n => [n, id])).sort((a, b) => b[0].length - a[0].length);
+const NAME_OF = Object.fromEntries(NAMES), NAME_WORDS = new Set(NAMES.flatMap(n => n[0].split(' ')));
+// русские имена склоняются: Тистла, Брайну
+const NAME_RE = new RegExp(`(^|[^\\p{L}])(${NAMES.map(([n]) => /[а-яё]/i.test(n) ? n + '[а-яё]{0,2}' : n).join('|')})(?![\\p{L}])`, 'gu');
+const av = id => { const [x, y, r] = PEOPLE[id].av; return `<svg class="av" viewBox="${x - r} ${y - r} ${2 * r} ${2 * r}" aria-hidden="true"><image href="img/who-${id === 'moss' ? 'pim' : id}.webp" width="200" height="200"/>${FACES[id](false)}</svg>`; };
+const chip = (id, text) => `<span class="nm" style="--c:${PEOPLE[id].c}">${av(id)}${text}</span>`;
+// в мирах каждое имя своим цветом и с портретиком
+const nm = s => !ch.world || s == null ? s : String(s).replace(NAME_RE, (m, pre, n) => {
+  const id = NAME_OF[n] || NAME_OF[n.slice(0, -1)] || NAME_OF[n.slice(0, -2)];
+  return id ? pre + chip(id, n) : m;
+});
+const ofStory = c => CHAPTERS.filter(x => x.story === c.story);
 
 /* ---------- память ---------- */
 const KEY = 'polyanka';
@@ -77,7 +104,8 @@ let ch = chapter();
 function enter(c) {
   ch = c;
   document.body.classList.toggle('world', !!c.world);
-  document.querySelector('meta[name=theme-color]').content = c.world ? '#dcd9b6' : '#bfe8ea';
+  document.body.classList.toggle('night', !!c.night);
+  document.querySelector('meta[name=theme-color]').content = c.night ? '#1f2742' : c.world ? '#dcd9b6' : '#bfe8ea';
 }
 const img = (n, cls) => `<img class="${cls}" src="img/${n}.webp" alt="">`;
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
@@ -89,10 +117,10 @@ function home() {
   const next = Object.keys(P).find(w => !ofPal(c, w).every(isDone)), fin = c.tasks.find(t => isFin(t) && !isDone(t));
   const pals = Object.keys(P).map(w => {
     const d = ofPal(c, w).every(isDone), at = c.world ? ` style="left:${P[w].x}%;bottom:${P[w].y}%"` : '';
-    return `<button class="pal ${w}${d ? ' done' : ''}"${at} data-act="pal" data-who="${w}" aria-label="${P[w].name}">${creature(w, d ? 'happy' : w === 'pim' && !n ? 'sad' : 'idle', d)}<b>${P[w].name}</b></button>`;
+    return `<button class="pal ${w}${d ? ' done' : ''}"${at} data-act="pal" data-who="${w}" aria-label="${P[w].name}">${creature(w, d ? 'happy' : w === 'pim' && !n ? 'sad' : 'idle', d)}<b${c.world && PEOPLE[w] ? ` style="color:${PEOPLE[w].c}"` : ''}>${P[w].name}</b></button>`;
   }).join('');
-  const text = all ? 'Все истории пройдены!' : !n ? c.intro : !next ? (c.world ? 'Все высказались. Теперь решать тебе.' : 'Все готовы. Осталось написать письмо!')
-    : c.world ? `Глава ${CHAPTERS.indexOf(c) + 1} из ${CHAPTERS.length}, пройдено ${n} из ${c.tasks.length}` : `Выросло цветов: ${n} из ${c.tasks.length}`;
+  const text = all ? 'Все истории пройдены!' : !n ? nm(c.intro) : !next ? (c.world ? 'Все высказались. Теперь решать тебе.' : 'Все готовы. Осталось написать письмо!')
+    : c.world ? `Глава ${ofStory(c).indexOf(c) + 1} из ${ofStory(c).length}, пройдено ${n} из ${c.tasks.length}` : `Выросло цветов: ${n} из ${c.tasks.length}`;
   const btn = all ? ['end', 'Посмотреть результаты'] : next ? ['pal', P[next].cta] : ['fin', fin.type === 'choice' ? 'Решить, что дальше' : 'Написать письмо'];
   const near = next && P[next], hard = due().length;
   const view = c.world
@@ -100,7 +128,7 @@ function home() {
     : scene(n) + pals;
   app.innerHTML = `<section class="home"><div class="glade">${view}<header><h1>${c.title}</h1></header></div>
     <div class="panel"><p>${text}</p><button class="btn" data-act="${btn[0]}" data-who="${next || ''}">${btn[1]}</button>
-    ${installed && !hard ? '' : `<div class="row">${hard ? `<button class="link" data-act="echo">Повторить трудное: ${hard}</button>` : ''}${installed ? '' : '<button class="link" data-act="install">Поставить иконкой на экран</button>'}</div>`}</div></section>`;
+    ${installed && !hard && !hasBook() ? '' : `<div class="row">${hasBook() ? '<button class="link" data-act="book">Блокнот сыщика</button>' : ''}${hard ? `<button class="link" data-act="echo">Повторить трудное: ${hard}</button>` : ''}${installed ? '' : '<button class="link" data-act="install">Поставить иконкой на экран</button>'}</div>`}</div></section>`;
 }
 function start(who) {
   const list = ofPal(ch, who), left = list.filter(t => !isDone(t));
@@ -110,16 +138,16 @@ function start(who) {
 const topBar = () => {
   const own = cur.practice, n = own ? cur.i : ch.tasks.filter(isDone).length, all = own ? cur.list.length : ch.tasks.length;
   return `<div class="top"><button class="x" data-act="home" aria-label="На главный экран"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></button>
-    <div class="prog" role="img" aria-label="${n} из ${all}">${Array.from({ length: all }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</div></div>`;
+    <div class="prog" role="img" aria-label="${n} из ${all}">${Array.from({ length: all }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</div>${hasBook() ? `<button class="bk" data-act="book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2H6zM6 3v18M9.500 8h6M9.500 12h6" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>Блокнот</button>` : ''}</div>`;
 };
-const backdrop = () => ch.world ? `<div class="fog">${img('place-' + ch.world, 'place')}</div>` : scene(0, false);
-const talk = (who, mood, say) => `<div class="talk side">${backdrop()}<div id="face">${creature(who, mood, ofPal(ch, who).every(isDone))}</div><p class="say" lang="en">${say}</p></div>`;
+const backdrop = (w = ch.world) => w ? `<div class="fog">${img('place-' + w, 'place')}</div>` : scene(0, false);
+const talk = (who, mood, say) => `<div class="talk side">${backdrop()}<div id="face">${creature(who, mood, ofPal(ch, who).every(isDone))}</div><p class="say" lang="en">${ch.world && PEOPLE[who] ? `<span class="spk">${chip(who, PEOPLE[who].name)}</span>` : ''}${nm(say)}</p></div>`;
 const typing = 'autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" lang="en"';
 
 /* фраза из готовых слов */
 function tileBox(t) {
   const w = t.type === 'gap' ? [t.show] : t.show.replace(/[?.,!]/g, '').split(' ');
-  if (!t.pre && !/^I\b/.test(w[0])) w[0] = w[0].toLowerCase();
+  if (!t.pre && !/^I\b/.test(w[0]) && !NAME_WORDS.has(w[0])) w[0] = w[0].toLowerCase();
   cur.tiles = shuffle([...w, ...(t.more || [])]);
   cur.built = [];
   return '<div class="built" id="built" lang="en" aria-live="polite"></div><div class="tiles" id="tiles" lang="en"></div>';
@@ -138,26 +166,26 @@ function task() {
   if (t.type === 'choice') return choice(t);
   cur.rec = cur.practice ? { tries: [] } : S.log[t.id] || (S.log[t.id] = { tries: [] });
   const sound = t.audio ? `<div class="sound"><button class="btn alt" data-act="play" data-rate=".95">Послушать</button><button class="btn alt" data-act="play" data-rate=".65">Медленнее</button></div>` : '';
-  const clue = t.text ? `<p class="note clue" lang="en">${t.text}</p>` : '';
+  const clue = t.text ? `<p class="note clue" lang="en">${nm(t.text)}</p>` : '';
   const line = t.pre ? `<p class="line" lang="en">${t.pre} <span class="gap"></span> ${t.post || ''}</p>` : '';
   const order = (t.options || []).map((_, i) => i);
-  const input = t.type === 'pick' ? `<div class="opts" lang="en">${(ch.world ? shuffle(order) : order).map(i => `<button class="opt" data-act="pick" data-i="${i}">${t.options[i]}</button>`).join('')}</div>`
+  const input = t.type === 'pick' ? `<div class="opts" lang="en">${(ch.world ? shuffle(order) : order).map(i => `<button class="opt" data-act="pick" data-i="${i}">${nm(t.options[i])}</button>`).join('')}</div>`
     : t.type === 'fix' ? `<p class="fix" lang="en">${t.line.split(' ').map(w => `<button class="tile" data-act="fix"${w.includes('[') ? ' data-ok="1"' : ''}>${w.replace(/[[\]]/g, '')}</button>`).join('')}</p>`
     : t.type === 'tiles' ? tileBox(t)
     : `<textarea id="answer" rows="1" enterkeyhint="done" aria-label="Твой ответ" placeholder="${t.type === 'gap' ? 'одно слово' : t.pre ? 'продолжи фразу' : 'вся фраза'}" ${typing}></textarea>`;
   const tap = t.type === 'pick' || t.type === 'fix', help = t.type === 'write' || (t.type === 'gap' && t.more);
   app.innerHTML = `<section class="page split">${topBar()}${talk(t.who, t.who === 'pim' ? 'sad' : 'idle', t.say)}
-    <div class="work">${clue}<h2 class="ask">${t.ask}</h2>${sound}${line}<div id="input">${input}</div><div id="fb" aria-live="polite"></div>
+    <div class="work">${clue}<h2 class="ask">${nm(t.ask)}</h2>${sound}${line}<div id="input">${input}</div><div id="fb" aria-live="polite"></div>
     <div id="go">${tap ? '' : '<button class="btn" data-act="check">Проверить</button>'}
     <div class="row">${t.audio && t.type === 'pick' ? '<button class="link" data-act="text">Показать текст</button>' : ''}${help ? '<button class="link" data-act="help">Собрать из слов</button>' : ''}<button class="link" data-act="skip">Не знаю</button></div></div></div></section>`;
   if (cur.tiles) drawTiles();
 }
 const mood = m => { const f = $('#face'); if (f) f.innerHTML = creature(cur.list[cur.i].who, m, false); };
-function miss(near) {
+function miss(near, said) {
   const t = cur.list[cur.i];
   save();
-  if (cur.rec.tries.length >= 2) return finish(false);
-  $('#fb').innerHTML = `<div class="note hint"><b>${near ? 'Почти! Отличие совсем маленькое.' : 'Пока не то, попробуй ещё раз.'}</b><span>${t.hint}</span></div>`;
+  if (cur.rec.tries.length >= (t.tries || 2)) return finish(false);
+  $('#fb').innerHTML = `<div class="note hint"><b>${said ? 'Не сходится!' : near ? 'Почти! Отличие совсем маленькое.' : 'Пока не то, попробуй ещё раз.'}</b>${said ? `<span lang="en">${nm(said)}</span>` : `<span>${nm(t.hint)}</span>`}</div>`;
 }
 function finish(ok) {
   const t = cur.list[cur.i], r = cur.rec;
@@ -170,9 +198,11 @@ function finish(ok) {
   $('.prog i:not(.on)')?.classList.add('on');
   app.querySelectorAll('#answer,#input button').forEach(b => { b.disabled = true; });
   app.querySelectorAll('.opt').forEach(o => o.classList.toggle('good', +o.dataset.i === (t.right || 0)));
-  const full = t.type === 'pick' ? '' : `<span class="right" lang="en">${t.type === 'fix' ? t.line.replace(/\[.*?\]/, `<u>${t.good}</u>`) : [t.pre, t.show, t.post].filter(Boolean).join(' ')}</span>`;
-  $('#fb').innerHTML = `<div class="note${ok ? ' ok' : ''}"><b>${ok ? 'Верно!' : 'Запомним на будущее:'}</b>${full}<span>${t.why}</span>${t.audio ? `<span lang="en">“${t.audio}”</span>` : ''}</div>`;
-  $('#go').innerHTML = `<button class="btn" data-act="forward">Дальше</button>${!ok && !cur.practice && /write|gap|tiles/.test(t.type) && r.tries.length ? '<div class="row"><button class="link" data-act="dispute">Мой ответ тоже верный</button></div>' : ''}`;
+  const full = t.type === 'pick' ? '' : `<span class="right" lang="en">${nm(t.type === 'fix' ? t.line.replace(/\[.*?\]/, `<u>${t.good}</u>`) : [t.pre, t.show, t.post].filter(Boolean).join(' '))}</span>`;
+  $('#fb').innerHTML = `<div class="note${ok ? ' ok' : ''}"><b>${ok ? 'Верно!' : 'Запомним на будущее:'}</b>${full}<span>${nm(t.why)}</span>${t.audio ? `<span lang="en">“${nm(t.audio)}”</span>` : ''}</div>`;
+  const links = [!ok && !cur.practice && /write|gap|tiles/.test(t.type) && r.tries.length ? '<button class="link" data-act="dispute">Мой ответ тоже верный</button>' : '',
+    !cur.practice && clues().some(k => k.after === t.id) ? '<button class="link" data-act="book">В блокноте новая запись</button>' : ''].join('');
+  $('#go').innerHTML = `<button class="btn" data-act="forward">Дальше</button>${links ? `<div class="row">${links}</div>` : ''}`;
   $('#go').scrollIntoView({ block: 'end', behavior: 'smooth' });
 }
 function forward() {
@@ -181,19 +211,19 @@ function forward() {
   if (cur.practice) return home();
   if (cur.fin) return end();
   const p = palsOf(ch)[cur.who];
-  app.innerHTML = `<section class="page mid">${creature(cur.who, 'happy', true)}<h1>${p.head}</h1><p lang="en">${p.bye}</p><button class="btn" data-act="home">Дальше</button></section>`;
+  app.innerHTML = `<section class="page mid">${creature(cur.who, 'happy', true)}<h1>${nm(p.head)}</h1><p lang="en">${nm(p.bye)}</p><button class="btn" data-act="home">Дальше</button></section>`;
 }
 function choice(t) {
   cur.rec = S.log[t.id] || (S.log[t.id] = { tries: [] });
   app.innerHTML = `<section class="page split">${topBar()}${talk(t.who, 'idle', t.say)}<div class="work"><h2 class="ask">Неправильного ответа нет. Что выберешь?</h2>
-    <div class="opts" id="input" lang="en">${t.options.map((o, i) => `<button class="opt" data-act="choose" data-i="${i}">${o[0]}</button>`).join('')}</div><div id="fb" aria-live="polite"></div><div id="go"></div></div></section>`;
+    <div class="opts" id="input" lang="en">${t.options.map((o, i) => `<button class="opt" data-act="choose" data-i="${i}">${nm(o[0])}</button>`).join('')}</div><div id="fb" aria-live="polite"></div><div id="go"></div></div></section>`;
 }
 
 /* ---------- письмо ---------- */
 const words = s => (s.match(/[a-z]+(?:['’][a-z]+)*/gi) || []).length;
 function letter(t) {
   cur.rec = S.log[t.id] || (S.log[t.id] = { tries: [] });
-  app.innerHTML = `<section class="page split">${topBar()}${talk(t.who, 'idle', t.say)}<div class="work"><h2 class="ask">${t.ask}</h2>
+  app.innerHTML = `<section class="page split">${topBar()}${talk(t.who, 'idle', t.say)}<div class="work"><h2 class="ask">${nm(t.ask)}</h2>
     ${t.starts ? `<div class="tiles" lang="en">${t.starts.map(x => `<button class="tile" data-act="begin">${x}</button>`).join('')}</div>` : ''}<textarea id="answer" class="big" aria-label="Письмо" ${typing}>${esc(cur.rec.text || t.start)}</textarea>
     <div class="checks" id="checks"></div><button class="btn" id="post" data-act="send">Отправить письмо</button></div></section>`;
   letterChecks();
@@ -215,23 +245,38 @@ function sendLetter() {
     <button class="btn" data-act="end">Дальше</button><div class="row"><button class="link" data-act="ai">Скопировать для проверки в ИИ-чате</button></div></div></section>`;
 }
 
+/* ---------- блокнот сыщика ---------- */
+const hasBook = () => ofStory(ch).some(c => c.clues);
+// записи открываются, когда пройдено задание, после которого они появились
+const clues = () => { const sc = ofStory(ch); return sc.slice(0, sc.indexOf(ch) + 1).flatMap(c => c.clues || []); };
+function book() {
+  const sc = ofStory(ch), open = clues().filter(k => !k.after || isDone({ id: k.after }));
+  const met = [...new Set([...sc.slice(0, sc.indexOf(ch) + 1).flatMap(c => Object.keys(c.pals)), ...open.map(k => k.who).filter(Boolean)])];
+  const facts = open.filter(k => !k.who);
+  dlg.innerHTML = `<h2>Блокнот сыщика</h2>${facts.length ? `<div class="book facts" lang="en">${facts.map(k => `<p>${nm(k.text)}</p>`).join('')}</div>` : ''}
+    <div class="book">${met.map(id => `<section><h3>${chip(id, PEOPLE[id].name)}</h3>${PEOPLE[id].role ? `<p class="role">${PEOPLE[id].role}</p>` : ''}${open.filter(k => k.who === id).map(k => `<p lang="en">${nm(k.text)}</p>`).join('')}</section>`).join('')}</div>
+    <button class="btn" data-act="close">Закрыть</button>`;
+  dlg.showModal();
+  dlg.scrollTop = 0;
+}
+
 /* ---------- финал и отчёт ---------- */
 const RESULT = { first: 'сразу', second: 'со второй', fail: 'повторим', dispute: 'на проверке' };
 function end() {
-  const c = ch, last = c === CHAPTERS[CHAPTERS.length - 1];
+  const c = ch, sc = ofStory(c), last = c === sc[sc.length - 1], more = c !== CHAPTERS[CHAPTERS.length - 1];
   const crew = c.world
     ? Object.keys(c.pals).map((w, i) => `<div style="left:${[-2, 33, 68][i]}%;bottom:${[0, 14, 0][i]}px">${creature(w, 'happy')}</div>`).join('')
     : `<div style="left:-3%;bottom:52px">${creature('nutmeg', 'happy', true)}</div><div style="left:33%;bottom:74px">${creature('thistle', 'happy')}</div><div style="right:-2%;bottom:52px">${creature('dot', 'happy', true)}</div>
     <div style="left:12%;bottom:0;width:30%">${creature('pim', 'happy', true)}</div><div class="tea" style="left:48%">${teapot()}</div>`;
   const go = '<button class="btn" data-act="home">Следующая глава</button>', send = k => `<button class="btn${k}" data-act="share">Отправить результаты</button>`;
-  app.innerHTML = `<section class="page split"><div class="party side">${c.world ? backdrop() : scene(0)}<div class="crew">${crew}</div></div>
-    <div class="work"><h1>Глава пройдена!</h1><p>${c.outro || 'Чайник прощён, все пьют чай. Но с этим чайником что-то нечисто…'}</p>
+  app.innerHTML = `<section class="page split"><div class="party side">${c.world ? backdrop(c.endWorld) : scene(0)}<div class="crew">${crew}</div></div>
+    <div class="work"><h1>${last && sc.length > 1 ? 'История раскрыта!' : 'Глава пройдена!'}</h1><p>${nm(c.outro) || 'Чайник прощён, все пьют чай. Но с этим чайником что-то нечисто…'}</p>
     ${last ? '<p>Отправь результаты, и следующую историю сделают специально под тебя.</p>' + send('') : go}
     <ul class="list">${c.tasks.filter(t => !isFin(t)).map(t => `<li><span>${t.topic}</span><span>${RESULT[(S.log[t.id] || {}).result] || ''}</span></li>`).join('')}</ul>
-    ${last ? '<button class="btn alt" data-act="home">На главный экран</button>' : send(' alt')}</div></section>`;
+    ${last ? `<button class="btn alt" data-act="home">${more ? 'К новой истории' : 'На главный экран'}</button>` : send(' alt')}</div></section>`;
 }
 function report() {
-  const begun = CHAPTERS.filter(c => c.tasks.some(isDone)), list = begun.length > 1 ? begun.filter(c => c.world) : begun;
+  const begun = CHAPTERS.filter(c => c.tasks.some(isDone)), st = (begun[begun.length - 1] || {}).story, list = begun.filter(c => c.story === st);
   return list.map(c => [`Полянка, глава «${c.title}»`, ...c.tasks.map((t, i) => {
     const r = S.log[t.id] || { tries: [] };
     if (t.type === 'letter') return `${i + 1}. Письмо:\n${r.text || ''}`;
@@ -265,7 +310,7 @@ async function install() {
 
 /* ---------- нажатия ---------- */
 const ACT = {
-  home, end, share, install, forward,
+  home, end, share, install, forward, book,
   close: () => dlg.close(),
   pal: b => start(b.dataset.who),
   fin: () => { cur = { fin: true, list: ch.tasks.filter(t => isFin(t) && !isDone(t)), i: 0 }; task(); },
@@ -285,13 +330,13 @@ const ACT = {
     save();
     app.querySelectorAll('.opt').forEach(o => { o.disabled = true; });
     b.classList.add('good');
-    $('#fb').innerHTML = `<p class="note clue" lang="en">${t.options[i][1]}</p>`;
+    $('#fb').innerHTML = `<p class="note clue" lang="en">${nm(t.options[i][1])}</p>`;
     $('#go').innerHTML = '<button class="btn" data-act="forward">Дальше</button>';
     $('#go').scrollIntoView({ block: 'end', behavior: 'smooth' });
   },
   begin: b => { const a = $('#answer'); a.value = a.value.replace(/\s*$/, m => m || (a.value ? ' ' : '')) + b.textContent.trim() + ' '; a.focus(); letterChecks(); },
   play: b => { cur.rec.plays = (cur.rec.plays || 0) + 1; speak(cur.list[cur.i].audio, +b.dataset.rate); },
-  text: b => { cur.rec.text = true; b.outerHTML = `<p class="note" lang="en">${cur.list[cur.i].audio}</p>`; },
+  text: b => { cur.rec.text = true; b.outerHTML = `<p class="note" lang="en">${nm(cur.list[cur.i].audio)}</p>`; },
   skip: () => { cur.rec.skip = true; finish(false); },
   check: () => {
     const t = cur.list[cur.i], v = cur.tiles ? cur.built.map(i => cur.tiles[i]).join(' ') : $('#answer').value.trim();
@@ -307,7 +352,7 @@ const ACT = {
     b.disabled = true;
     b.classList.add('bad');
     cur.rec.tries.push(t.options[b.dataset.i]);
-    miss();
+    miss(false, t.replies && t.replies[b.dataset.i]);
   },
   dispute: b => { cur.rec.result = 'dispute'; save(); b.outerHTML = '<p>Отмечено, проверим!</p>'; },
   send: sendLetter,
