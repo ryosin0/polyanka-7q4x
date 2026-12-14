@@ -21,13 +21,21 @@ const PEOPLE = {
   brine: { name: 'Captain Brine', c: '#b02a22', av: [100, 52, 36], also: ['Brine', 'Брайн'], role: 'старый моряк, рак-отшельник в сапоге' },
   fennel: { name: 'Lady Fennel', c: '#a43f8c', av: [100, 64, 34], also: ['Fennel', 'Феннел'], role: 'светящаяся медуза, гостья гостиницы' },
   gloam: { name: 'Professor Gloam', c: '#7a5f1c', av: [100, 80, 36], also: ['Gloam', 'Глоум'], role: 'сова-астроном, гость гостиницы' },
-  twig: { name: 'Twig', c: '#2a7d3d', av: [100, 52, 22], also: ['Твиг'], role: 'палочник-художник, гость гостиницы' }
+  twig: { name: 'Twig', c: '#2a7d3d', av: [100, 52, 22], also: ['Твиг'], role: 'палочник-художник, гость гостиницы' },
+  ardea: { name: 'Madame Ardea', c: '#3f6b8a', av: [86, 36, 20], also: ['Ardea', 'Ардея'], role: 'цапля, хранительница музея' },
+  barty: { name: 'Sir Bartholomew', c: '#a3342c', av: [100, 76, 28], also: ['Bartholomew', 'Бартоломью'], role: 'морж-чучело, «герой»' },
+  twins: { name: 'Castor and Pollux', c: '#5f7a1e', av: [103, 44, 34], also: [], role: 'змеи-близнецы в банке' },
+  castor: { name: 'Castor', c: '#5f7a1e', av: [82, 44, 18], also: ['Кастор'], img: 'twins', role: 'змей в бабочке' },
+  pollux: { name: 'Pollux', c: '#6e6a12', av: [124, 43, 18], also: ['Поллукс'], img: 'twins', role: 'змей в феске' },
+  ammon: { name: 'Mr Ammon', c: '#a0525e', av: [58, 122, 24], also: ['Ammon', 'Аммон'], role: 'аммонит, ведёт судовой журнал' },
+  scales: { name: 'Doctor Scales', c: '#8a5a2b', av: [82, 64, 22], also: ['Scales', 'Скейлз', 'Скейлс'], role: 'панголин-реставратор' },
+  ida: { name: 'Old Ida', c: '#4e7a5c', av: [100, 80, 40], also: ['Ida', 'Ида'], role: 'старая черепаха, на ней плывёт музей' }
 };
 const NAMES = Object.entries(PEOPLE).flatMap(([id, p]) => [p.name, ...p.also].map(n => [n, id])).sort((a, b) => b[0].length - a[0].length);
 const NAME_OF = Object.fromEntries(NAMES), NAME_WORDS = new Set(NAMES.flatMap(n => n[0].split(' ')));
 // русские имена склоняются: Тистла, Брайну
 const NAME_RE = new RegExp(`(^|[^\\p{L}])(${NAMES.map(([n]) => /[а-яё]/i.test(n) ? n + '[а-яё]{0,2}' : n).join('|')})(?![\\p{L}])`, 'gu');
-const av = id => { const [x, y, r] = PEOPLE[id].av; return `<svg class="av" viewBox="${x - r} ${y - r} ${2 * r} ${2 * r}" aria-hidden="true"><image href="img/who-${id === 'moss' ? 'pim' : id}.webp" width="200" height="200"/>${FACES[id](false)}</svg>`; };
+const av = id => { const [x, y, r] = PEOPLE[id].av, f = PEOPLE[id].img || id; return `<svg class="av" viewBox="${x - r} ${y - r} ${2 * r} ${2 * r}" aria-hidden="true"><image href="img/who-${f === 'moss' ? 'pim' : f}.webp" width="200" height="200"/>${FACES[f](false)}</svg>`; };
 const chip = (id, text) => `<span class="nm" style="--c:${PEOPLE[id].c}">${av(id)}${text}</span>`;
 // в мирах каждое имя своим цветом и с портретиком
 const nm = s => !ch.world || s == null ? s : String(s).replace(NAME_RE, (m, pre, n) => {
@@ -48,10 +56,19 @@ const isFin = t => t.type === 'letter' || t.type === 'choice'; // развязк
 const ofPal = (c, who) => c.tasks.filter(t => t.who === who && !isFin(t));
 const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-'); };
 // трудные задания возвращаются на следующий день
-const due = () => CHAPTERS.flatMap(c => c.tasks).filter(t => {
-  const r = S.log[t.id];
-  return r && r.done && /fail|second/.test(r.result) && r.again !== true && (r.again || r.day) !== today();
-}).slice(0, 6);
+// если для этого правила есть упражнение с новой фразой (DRILLS), даём его вместо старого задания
+const due = () => {
+  const used = new Set(), pool = typeof DRILLS === 'undefined' ? [] : DRILLS;
+  return CHAPTERS.flatMap(c => c.tasks).filter(t => {
+    const r = S.log[t.id];
+    return r && r.done && /fail|second/.test(r.result) && r.again !== true && (r.again || r.day) !== today();
+  }).slice(0, 6).map(t => {
+    const d = pool.find(x => x.topic === t.topic && !used.has(x.id) && !isDone(x));
+    if (!d) return t;
+    used.add(d.id);
+    return { ...d, src: t.id, who: t.who };
+  });
+};
 
 /* ---------- проверка ответа ---------- */
 const norm = s => s.toLowerCase().replace(/[’‘`´ʼ]/g, "'").replace(/\s+'/g, "'").replace(/'/g, '')
@@ -77,8 +94,34 @@ function judge(t, text) {
   if (post && a.endsWith(' ' + post)) a = a.slice(0, -post.length - 1);
   const all = [t.show, ...(t.accept || [])].flatMap(expand);
   if (all.includes(a)) return 'ok';
+  if (all.some(v => typo(a, v))) return 'typo';
   return a.length > 8 && all.some(v => dist(a, v) <= 2) ? 'near' : 'no';
 }
+// опечатка: одна буква в одном слове, и это не другая форма глагола (heared, came, spoke)
+const FORMS = new Set(('be is am are was were been have has had do does did done go goes went gone come came see saw seen eat ate eaten take took taken '
+  + 'give gave given write wrote written break broke broken fall fell fallen steal stole stolen know knew known speak spoke spoken find found '
+  + 'hear heard tell told say said get got make made run ran sing sang sung swim swam swum drink drank drunk begin began begun lie lay lain lay laid '
+  + 'sit sat seat set leave left lend lent land lose lost think thought bring brought buy bought fly flew flown wake woke woken').split(' '));
+function typo(a, v) {
+  const x = a.split(' '), y = v.split(' ');
+  if (x.length !== y.length) return false;
+  const d = x.map((w, i) => [w, y[i]]).filter(([p, q]) => p !== q);
+  if (d.length !== 1) return false;
+  const [p, q] = d[0];
+  return q.length >= 4 && dist(p, q) === 1 && !p.startsWith(q) && !q.startsWith(p) && !FORMS.has(p) && !FORMS.has(q) && !/(ed|ing)$/.test(p);
+}
+// подсказки по самой ошибке: сначала из задания (traps), потом общие
+const TRAPS = [
+  [/\b(have|has|had|'ve|'d|haven't|hasn't|hadn't)\s+(not\s+|never\s+)?(came|went|ate|saw|spoke|took|gave|wrote|broke|fell|stole|knew|drank|swam|began|ran|sang|flew|forgot|chose|did)\b/i, 'После have и had нужна третья форма, а не вторая: came → come, went → gone, ate → eaten, spoke → spoken, took → taken.'],
+  [/\b(have|has|had|haven't|hasn't|hadn't)\s+(not\s+|never\s+)?(eat|go|see|speak|take|give|write|break|fall|steal|know|stay|ask|tell|lock|find|follow|hear)\b/i, 'После have и had глагол стоит в третьей форме: stay → stayed, eat → eaten, find → found.'],
+  [/\b(would|should|could|might|must)\s+(not\s+)?(?!have\b|be\b)[a-z]+(ed|en)\b/i, 'Когда речь о прошлом, после would, should или must нужно have: would have stayed, must have come.'],
+  [/\b(did|didn't|does|doesn't|do|don't)\s+(not\s+)?((you|he|she|it|we|they|i|the \w+)\s+)?(went|saw|came|took|ate|spoke|stole|heard|found|knew|[a-z]+ed)\b/i, 'После did и didn’t глагол всегда в обычной форме: did you see, didn’t go.'],
+  [/\b(do|does|did)(n't| not)\s+[a-z]*[^s's]s\b/i, 'После don’t, doesn’t, didn’t глагол без -s: didn’t like.'],
+  [/\bnobody\s+(didn't|did not|don't|doesn't|wasn't|haven't|hasn't)\b|\b(didn't|don't|doesn't|wasn't|can't|couldn't)\s+\w+\s+(nobody|nothing|nowhere)\b/i, 'В английском одно отрицание: nobody saw или didn’t see anybody.'],
+  [/\bwas been\b|\bwere been\b/i, 'Was been не бывает. Нужно had been (до того момента) или просто was.'],
+  [/\bheared\b/i, 'Hear – heard – heard, без e в середине.'],
+  [/\bstollen\b|\bstolled\b/i, 'Steal – stole – stolen, с одной l.']
+];
 
 /* ---------- звук ---------- */
 const canSpeak = 'speechSynthesis' in window;
@@ -105,7 +148,8 @@ function enter(c) {
   ch = c;
   document.body.classList.toggle('world', !!c.world);
   document.body.classList.toggle('night', !!c.night);
-  document.querySelector('meta[name=theme-color]').content = c.night ? '#1f2742' : c.world ? '#dcd9b6' : '#bfe8ea';
+  document.body.classList.toggle('plate', !!c.plate);
+  document.querySelector('meta[name=theme-color]').content = c.plate ? '#ece2c6' : c.night ? '#1f2742' : c.world ? '#dcd9b6' : '#bfe8ea';
 }
 const img = (n, cls) => `<img class="${cls}" src="img/${n}.webp" alt="">`;
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
@@ -123,12 +167,13 @@ function home() {
     : c.world ? `Глава ${ofStory(c).indexOf(c) + 1} из ${ofStory(c).length}, пройдено ${n} из ${c.tasks.length}` : `Выросло цветов: ${n} из ${c.tasks.length}`;
   const btn = all ? ['end', 'Посмотреть результаты'] : next ? ['pal', P[next].cta] : ['fin', fin.type === 'choice' ? 'Решить, что дальше' : 'Написать письмо'];
   const near = next && P[next], hard = due().length;
-  const view = c.world
+  const view = c.plate ? `<div class="fog"></div><div class="stage">${img('place-' + c.world, 'place')}${pals}</div>`
+    : c.world
     ? `<div class="fog"></div>${img('islet', 'islet a')}${img('islet', 'islet b')}<div class="stage">${img('place-' + c.world, 'place')}${pals}<div class="walker" style="left:${near ? near.x + (near.x > 50 ? -11 : 25) : 44}%;bottom:${near ? near.y - 3 : 12}%">${creature('moss', 'idle')}</div></div>`
     : scene(n) + pals;
   app.innerHTML = `<section class="home"><div class="glade">${view}<header><h1>${c.title}</h1></header></div>
     <div class="panel"><p>${text}</p><button class="btn" data-act="${btn[0]}" data-who="${next || ''}">${btn[1]}</button>
-    ${installed && !hard && !hasBook() ? '' : `<div class="row">${hasBook() ? '<button class="link" data-act="book">Блокнот сыщика</button>' : ''}${hard ? `<button class="link" data-act="echo">Повторить трудное: ${hard}</button>` : ''}${installed ? '' : '<button class="link" data-act="install">Поставить иконкой на экран</button>'}</div>`}</div></section>`;
+    ${installed && !hard && !hasBook() ? '' : `<div class="row">${hasBook() ? `<button class="link" data-act="book">${bookName()}</button>` : ''}${hard ? `<button class="link" data-act="echo">Повторить трудное: ${hard}</button>` : ''}${installed ? '' : '<button class="link" data-act="install">Поставить иконкой на экран</button>'}</div>`}</div></section>`;
 }
 function start(who) {
   const list = ofPal(ch, who), left = list.filter(t => !isDone(t));
@@ -160,7 +205,7 @@ function drawTiles() {
 
 function task() {
   const t = cur.list[cur.i];
-  enter(CHAPTERS.find(c => c.tasks.includes(t)));
+  enter(CHAPTERS.find(c => c.tasks.some(x => x.id === (t.src || t.id))));
   cur.tiles = null;
   if (t.type === 'letter') return letter(t);
   if (t.type === 'choice') return choice(t);
@@ -181,25 +226,29 @@ function task() {
   if (cur.tiles) drawTiles();
 }
 const mood = m => { const f = $('#face'); if (f) f.innerHTML = creature(cur.list[cur.i].who, m, false); };
-function miss(near, said) {
+function miss(near, said, tip) {
   const t = cur.list[cur.i];
   save();
   if (cur.rec.tries.length >= (t.tries || 2)) return finish(false);
-  $('#fb').innerHTML = `<div class="note hint"><b>${said ? 'Не сходится!' : near ? 'Почти! Отличие совсем маленькое.' : 'Пока не то, попробуй ещё раз.'}</b>${said ? `<span lang="en">${nm(said)}</span>` : `<span>${nm(t.hint)}</span>`}</div>`;
+  $('#fb').innerHTML = `<div class="note hint"><b>${said ? 'Не сходится!' : near ? 'Почти! Отличие совсем маленькое.' : 'Пока не то, попробуй ещё раз.'}</b>${said ? `<span lang="en">${nm(said)}</span>` : `<span>${nm(tip || t.hint)}</span>`}</div>`;
 }
 function finish(ok) {
   const t = cur.list[cur.i], r = cur.rec;
   r.done = true;
   r.result = ok ? (r.tries.length ? 'second' : 'first') : 'fail';
   r.day = today();
-  if (cur.echo) S.log[t.id].again = ok || today();
+  const typoed = cur.typo;
+  cur.typo = false;
+  if (typoed) r.typo = true;
+  if (cur.echo) S.log[t.src || t.id].again = ok || today();
+  if (t.src) S.log[t.id] = { done: true, tries: r.tries, result: r.result, day: r.day };
   save();
   mood(ok ? 'happy' : 'idle');
   $('.prog i:not(.on)')?.classList.add('on');
   app.querySelectorAll('#answer,#input button').forEach(b => { b.disabled = true; });
   app.querySelectorAll('.opt').forEach(o => o.classList.toggle('good', +o.dataset.i === (t.right || 0)));
   const full = t.type === 'pick' ? '' : `<span class="right" lang="en">${nm(t.type === 'fix' ? t.line.replace(/\[.*?\]/, `<u>${t.good}</u>`) : [t.pre, t.show, t.post].filter(Boolean).join(' '))}</span>`;
-  $('#fb').innerHTML = `<div class="note${ok ? ' ok' : ''}"><b>${ok ? 'Верно!' : 'Запомним на будущее:'}</b>${full}<span>${nm(t.why)}</span>${t.audio ? `<span lang="en">“${nm(t.audio)}”</span>` : ''}</div>`;
+  $('#fb').innerHTML = `<div class="note${ok ? ' ok' : ''}"><b>${typoed ? 'Засчитано! Только проверь, как пишется:' : ok ? 'Верно!' : 'Запомним на будущее:'}</b>${full}<span>${nm(t.why)}</span>${t.audio ? `<span lang="en">“${nm(t.audio)}”</span>` : ''}</div>`;
   const links = [!ok && !cur.practice && /write|gap|tiles/.test(t.type) && r.tries.length ? '<button class="link" data-act="dispute">Мой ответ тоже верный</button>' : '',
     !cur.practice && clues().some(k => k.after === t.id) ? '<button class="link" data-act="book">В блокноте новая запись</button>' : ''].join('');
   $('#go').innerHTML = `<button class="btn" data-act="forward">Дальше</button>${links ? `<div class="row">${links}</div>` : ''}`;
@@ -247,13 +296,14 @@ function sendLetter() {
 
 /* ---------- блокнот сыщика ---------- */
 const hasBook = () => ofStory(ch).some(c => c.clues);
+const bookName = () => (ofStory(ch).find(c => c.book) || {}).book || 'Блокнот сыщика';
 // записи открываются, когда пройдено задание, после которого они появились
 const clues = () => { const sc = ofStory(ch); return sc.slice(0, sc.indexOf(ch) + 1).flatMap(c => c.clues || []); };
 function book() {
   const sc = ofStory(ch), open = clues().filter(k => !k.after || isDone({ id: k.after }));
   const met = [...new Set([...sc.slice(0, sc.indexOf(ch) + 1).flatMap(c => Object.keys(c.pals)), ...open.map(k => k.who).filter(Boolean)])];
   const facts = open.filter(k => !k.who);
-  dlg.innerHTML = `<h2>Блокнот сыщика</h2>${facts.length ? `<div class="book facts" lang="en">${facts.map(k => `<p>${nm(k.text)}</p>`).join('')}</div>` : ''}
+  dlg.innerHTML = `<h2>${bookName()}</h2>${facts.length ? `<div class="book facts" lang="en">${facts.map(k => `<p>${nm(k.text)}</p>`).join('')}</div>` : ''}
     <div class="book">${met.map(id => `<section><h3>${chip(id, PEOPLE[id].name)}</h3>${PEOPLE[id].role ? `<p class="role">${PEOPLE[id].role}</p>` : ''}${open.filter(k => k.who === id).map(k => `<p lang="en">${nm(k.text)}</p>`).join('')}</section>`).join('')}</div>
     <button class="btn" data-act="close">Закрыть</button>`;
   dlg.showModal();
@@ -281,7 +331,7 @@ function report() {
     const r = S.log[t.id] || { tries: [] };
     if (t.type === 'letter') return `${i + 1}. Письмо:\n${r.text || ''}`;
     if (t.type === 'choice') return `${i + 1}. Выбор: ${r.done ? t.options[r.choice][0] : 'не дошла'}`;
-    const extra = [r.tries.length ? 'ответы: ' + r.tries.join(' / ') : '', r.help ? 'собирала из слов' : '', r.plays ? `слушала раз: ${r.plays}` : '', r.text ? 'открывала текст' : '', r.skip ? 'нажала «не знаю»' : '', r.again === true ? 'потом повторила верно' : ''].filter(Boolean).join('; ');
+    const extra = [r.tries.length ? 'ответы: ' + r.tries.join(' / ') : '', r.help ? 'собирала из слов' : '', r.plays ? `слушала раз: ${r.plays}` : '', r.text ? 'открывала текст' : '', r.skip ? 'нажала «не знаю»' : '', r.typo ? 'с опечаткой' : '', r.again === true ? 'потом повторила верно' : ''].filter(Boolean).join('; ');
     return `${i + 1}. [${t.lvl}] ${t.topic}: ${RESULT[r.result] || 'не пройдено'}${extra ? ` (${extra})` : ''}`;
   })].join('\n')).join('\n\n');
 }
@@ -342,9 +392,11 @@ const ACT = {
     const t = cur.list[cur.i], v = cur.tiles ? cur.built.map(i => cur.tiles[i]).join(' ') : $('#answer').value.trim();
     if (!v) return cur.tiles ? null : $('#answer').focus();
     const j = judge(t, v);
-    if (j === 'ok') return finish(true);
+    if (j === 'typo') cur.typo = true;
+    if (j === 'ok' || j === 'typo') return finish(true);
     cur.rec.tries.push(v);
-    miss(j === 'near');
+    const vv = v.replace(/[’‘ʼ]/g, "'"), trap = [...(t.traps || []), ...TRAPS].find(([re]) => re.test(vv));
+    miss(j === 'near', null, trap && trap[1]);
   },
   pick: b => {
     const t = cur.list[cur.i];

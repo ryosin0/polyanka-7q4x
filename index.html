@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@700&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@700&family=Nunito:wght@600;800&family=Cormorant+Garamond:ital,wght@1,700&family=Lora:wght@600;700&display=swap">
 <style>
 /* VOICE игра для мамы
    IDEA книжка-игрушка, сшитая из фетра: лоскуты, стежки, пуговицы
@@ -158,6 +158,34 @@ dialog{max-height:88vh;overflow-y:auto}
 .night .glade h1{color:#f4e8c4}
 .night .islet{opacity:.22}
 .night .talk .fog .place{opacity:.6}
+/* гравюра с акварелью: бумага, перо, книжные шрифты */
+body.plate{--pine:#2e2219;--ink:#2e2219;--mint:#ece2c6;--berry:#86352a;--berry2:#561d14;--sun:#c99a3c;--soft:#6b5a45}
+.plate #app{background:radial-gradient(120% 90% at 50% 40%,#f1e8cf,#e3d5b2)}
+.plate .panel{background:transparent;border-top:1px solid #2e2219;box-shadow:0 -4px 0 -3px #2e2219 inset}
+.plate h1{font:italic 700 40px/1 "Cormorant Garamond",Georgia,serif;color:var(--pine)}
+.plate header h1{position:relative;z-index:3;display:inline-block;background:#efe6cbe8;padding:2px 12px 6px 4px;border-radius:0 0 8px 0}
+.plate .say,.plate .ask,.plate .btn,.plate .opt,.plate .tile,.plate .line,.plate .right,.plate .clue{font-family:Lora,Georgia,serif;font-weight:600}
+.plate .btn{border-radius:6px;outline:1px solid rgb(255 255 255/.55);outline-offset:-6px;box-shadow:0 4px 0 var(--berry2)}
+.plate .btn.alt{background:#f7f0dc;color:var(--pine);outline-color:#2e221933;box-shadow:0 4px 0 #b9a77e}
+.plate .btn:disabled{background:#9a8f78;box-shadow:0 4px 0 #776d58}
+.plate .say,.plate .note,.plate textarea,.plate .opt,.plate .tile,.plate .pal b,.plate .bk{background:#f8f2e0;border:1.5px solid #2e2219;border-radius:6px;box-shadow:2px 3px 0 #2e221922}
+.plate .say::before{border-right-color:#2e2219}
+.plate .built{border:1.5px dashed #2e2219;border-radius:6px}
+.plate .note.ok,.plate .opt.good{background:#dfe3b8;border-color:#55602a}
+.plate .note.hint{background:#f2dfa6}
+.plate .opt.bad,.plate .tile.bad{background:#ecd9cb;border-color:#9b7b66;color:#6d4c3c}
+.plate .prog i{background:#d9ccaa;border-radius:2px}
+.plate .prog i.on{background:var(--berry);box-shadow:none}
+.plate .pal b{font:italic 700 17px/1.2 "Cormorant Garamond",Georgia,serif;padding:2px 12px}
+.plate .fog{background:none}
+.plate .stage{top:52%}
+.plate .list li{border-color:#2e221944}
+body.plate #face::before{content:none}
+.plate #face .cr{filter:drop-shadow(0 6px 0 #2e221912)}
+.plate .av{background:#f4ead0}
+.plate dialog{background:#f6efdb;border:1.5px solid #2e2219;border-radius:8px}
+.plate dialog h2{font:italic 700 30px/1 "Cormorant Garamond",Georgia,serif}
+.plate .book.facts{background:#ece0bf}
 /* айпад и другие большие экраны */
 @media(min-width:700px) and (min-height:600px){
 body{font-size:20px}
@@ -208,6 +236,8 @@ textarea.big{min-height:270px;font-size:21px}
 .mid .btn{max-width:420px}
 .crew{inset:auto auto 8px 50%;width:460px;height:270px;margin-left:-230px}
 dialog{width:520px;padding:30px}
+.plate h1{font-size:54px}
+.plate .pal b{font-size:22px}
 .bk{font-size:18px;padding:8px 16px}
 }
 @media(min-width:900px) and (min-height:600px) and (orientation:landscape){
@@ -222,6 +252,7 @@ dialog{width:520px;padding:30px}
 .say{max-width:420px}
 .say::before{left:50%;top:100%;margin:0 0 0 -10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
 }
+@media(min-width:900px) and (min-height:600px) and (orientation:landscape){.plate .say::before{border-right-color:transparent;border-top-color:#2e2219}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -232,6 +263,7 @@ dialog{width:520px;padding:30px}
 <script src="levels.js"></script>
 <script src="levels2.js"></script>
 <script src="levels3.js"></script>
+<script src="levels4.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
