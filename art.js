@@ -144,6 +144,30 @@ const FACES = {
   ida: h => [[84, 76], [116, 72]].map(([x, y]) => h ? pen(`M${x - 5} ${y}Q${x} ${y - 4} ${x + 5} ${y}`, 1.6)
       : `<ellipse cx="${x}" cy="${y}" rx="4.600" ry="3.600" fill="#fbf3da" stroke="${DARK}" stroke-width="1"/>` + blink(`<circle cx="${x - .6}" cy="${y + .8}" r="1.900" fill="${DARK}"/>`) + `<path d="M${x - 5} ${y - .2}Q${x} ${y - 4.400} ${x + 5} ${y - .2}Q${x} ${y - 1.400} ${x - 5} ${y - .2}Z" fill="#8c9a78" stroke="${DARK}" stroke-width="1"/>`).join('')
     + pen('M76 82q4 2 8 1M110 78q4 2 9 0', .8),
+  // Старый Синдер: глаза на макушке, рот до ушей
+  cinder: h => [78, 122].map(x => h ? pen(`M${x - 5} 56Q${x} 50 ${x + 5} 56`, 1.8) : `<circle cx="${x}" cy="55" r="6" fill="#fbf3da" stroke="${DARK}" stroke-width="1.2"/>` + blink(`<circle cx="${x + 1}" cy="55.500" r="2.400" fill="${DARK}"/>`) + `<path d="M${x - 6} 54Q${x} 46 ${x + 6} 54Z" fill="#c4662f" stroke="${DARK}" stroke-width="1"/>`).join('')
+    + pen(h ? 'M58 78Q100 100 142 78M55 76l5 3M145 76l-5 3' : 'M60 82Q100 92 140 80M57 80l5 3', 1.5) + pen('M95 70v.2M105 70v.2', 2.2),
+  // Бернард: засыпает на ходу
+  bernard: h => [86, 114].map((x, i) => h ? pen(`M${x - 4} 66Q${x} 61 ${x + 4} 66`, 1.6).replace(DARK, '#f7ecd0')
+      : `<circle cx="${x}" cy="66" r="3.800" fill="#fbf3da" stroke="${DARK}" stroke-width=".8"/>` + blink(`<circle cx="${x}" cy="67.500" r="1.700" fill="${DARK}"/>`) + `<path d="M${x - 4.200} 66Q${x} ${i ? 59 : 60} ${x + 4.200} 66Z" fill="#8a6a4e" stroke="${DARK}" stroke-width=".8"/>`).join('')
+    + pen(h ? 'M90 78Q100 86 110 78' : 'M92 80Q100 83 108 79', 1.3),
+  // Мистер Прикетт: брови домиком внутрь, усы из колючек
+  prickett: h => [91, 109].map(x => h ? pen(`M${x - 3.500} 88Q${x} 84 ${x + 3.500} 88`, 1.5) : `<circle cx="${x}" cy="88" r="3.600" fill="#fbf3da" stroke="${DARK}" stroke-width=".9"/>` + blink(`<circle cx="${x}" cy="88.600" r="1.600" fill="${DARK}"/>`)).join('')
+    + pen(h ? 'M86 82.500L95 83M114 82.500L105 83' : 'M85 81.500L96 85M115 81.500L104 85', 1.8) + pen('M100 95l-9 -1M100 95l-10 2M100 95l-8 5M100 95l9 -1M100 95l10 2M100 95l8 5', 1.1) + pen(h ? 'M96 101Q100 104 104 101' : 'M96 103Q100 100 104 103', 1.2),
+  // Он же в цвету: смущается
+  bloom: () => pen('M87.500 88Q91 84 94.500 88M105.500 88Q109 84 112.500 88', 1.5) + '<ellipse cx="84" cy="94" rx="4" ry="2.200" fill="#d9796a" opacity=".55"/><ellipse cx="116" cy="94" rx="4" ry="2.200" fill="#d9796a" opacity=".55"/>'
+    + pen('M100 95l-9 -1M100 95l-10 2M100 95l-8 5M100 95l9 -1M100 95l10 2M100 95l8 5', 1.1) + pen('M95 100.500Q100 105 105 100.500', 1.3),
+  // Миссис Инквелл: одна бровь всегда выше
+  inkwell: h => [87, 113].map((x, i) => h ? pen(`M${x - 5} 78Q${x} 72 ${x + 5} 78`, 1.7) : `<ellipse cx="${x}" cy="77" rx="6" ry="5.400" fill="#fbf3da" stroke="${DARK}" stroke-width="1.100"/>` + blink(`<rect x="${x - 3.200}" y="76.600" width="6.400" height="2.600" rx="1.300" fill="${DARK}"/>`) + `<path d="M${x - 6} 76.500Q${x} ${i ? 69 : 70} ${x + 6} 76.500Z" fill="#7d5a8d" stroke="${DARK}" stroke-width="1"/>`).join('')
+    + pen(h ? 'M80 67Q87 63 94 67M106 67Q113 63 120 67' : 'M80 68.500Q87 66 94 69.500M106 65Q113 59 120 63', 1.6) + (h ? `<path d="M92 91Q100 100 108 91Q100 94 92 91Z" fill="#9b3437" stroke="${DARK}" stroke-width=".9"/>` : `<path d="M94 93q3 -2.500 6 -.6q3 -1.900 6 .6q-6 4 -12 0z" fill="#9b3437" stroke="${DARK}" stroke-width=".9"/>`),
+  // Графиня Велюр: козий взгляд из-под ресниц, жуёт
+  velour: h => [90, 110].map((x, i) => h ? pen(`M${x - 4.500} 56Q${x} 52 ${x + 4.500} 56`, 1.5) : `<ellipse cx="${x}" cy="55.500" rx="4.800" ry="4" fill="#ecc04a" stroke="${DARK}" stroke-width=".9"/>` + blink(`<rect x="${x - 2.800}" y="55" width="5.600" height="1.900" rx=".9" fill="${DARK}"/>`) + `<path d="M${x - 5} 55Q${x} 49.500 ${x + 5} 55Z" fill="#cfc0a6" stroke="${DARK}" stroke-width=".9"/>`).join('')
+    + pen('M85.500 54l-3.500 -2M86.500 52l-2.500 -3M114.500 54l3.500 -2M113.500 52l2.500 -3', 1) + pen(h ? 'M93 88Q99 92 105 88' : 'M94 88.500Q99 90 104 88', 1.2),
+  // Мистер Флиттер: всё вверх ногами, на глазу лупа
+  flitter: h => (h ? pen('M85 143Q89 147.500 93 143M107 143Q111 147.500 115 143', 1.6).replace(DARK, '#fbf0dc')
+      : blink(`<circle cx="89" cy="144" r="3.600" fill="#fbf3da" stroke="${DARK}" stroke-width=".9"/><circle cx="89" cy="143.400" r="1.600" fill="${DARK}"/><circle cx="111" cy="144" r="3.600" fill="#fbf3da" stroke="${DARK}" stroke-width=".9"/><circle cx="111" cy="143.400" r="1.800" fill="${DARK}"/>`))
+    + `<circle cx="111" cy="144" r="6.200" fill="#dfeaea" fill-opacity=".35" stroke="#c99a3c" stroke-width="1.800"/>` + pen('M116 148l8 5', 1)
+    + `<path d="M96 137.500q4 3.500 8 0q-4 -3.500 -8 0z" fill="${DARK}"/>` + pen(h ? 'M92 131Q100 124.500 108 131' : 'M93 129.500Q100 127.500 107 129.500', 1.3) + `<path d="M95 128.600l1.400 -4l1.600 3.600zM102 128.200l1.600 -3.600l1.400 4z" fill="#fff" stroke="${DARK}" stroke-width=".6"/>`,
   // Пим: всё такой же наивный
   moss: h => face(100, 114, h ? 'happy' : 'idle')
 };

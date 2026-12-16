@@ -186,6 +186,15 @@ body.plate #face::before{content:none}
 .plate dialog{background:#f6efdb;border:1.5px solid #2e2219;border-radius:8px}
 .plate dialog h2{font:italic 700 30px/1 "Cormorant Garamond",Georgia,serif}
 .plate .book.facts{background:#ece0bf}
+/* ночной поезд: та же гравюра, но бумага холоднее, а чернила синие */
+body.plate.dusk{--pine:#232a3d;--ink:#232a3d;--mint:#dfe0dc;--berry:#33497a;--berry2:#1c2a4b;--soft:#525a6b}
+.dusk #app{background:radial-gradient(120% 90% at 50% 40%,#eeece2,#cfd3d6)}
+.dusk header h1{background:#e9e8dfee}
+.dusk .prog i{background:#c3c7ca}
+.dusk .book.facts{background:#dfe0d6}
+.dusk .av{background:#eceade}
+.tips p{margin:8px 0 0}
+.tips u{font-weight:700;text-decoration-color:var(--berry)}
 /* айпад и другие большие экраны */
 @media(min-width:700px) and (min-height:600px){
 body{font-size:20px}
@@ -264,6 +273,7 @@ dialog{width:520px;padding:30px}
 <script src="levels2.js"></script>
 <script src="levels3.js"></script>
 <script src="levels4.js"></script>
+<script src="levels5.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

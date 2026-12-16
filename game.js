@@ -29,7 +29,13 @@ const PEOPLE = {
   pollux: { name: 'Pollux', c: '#6e6a12', av: [124, 43, 18], also: ['Поллукс'], img: 'twins', role: 'змей в феске' },
   ammon: { name: 'Mr Ammon', c: '#a0525e', av: [58, 122, 24], also: ['Ammon', 'Аммон'], role: 'аммонит, ведёт судовой журнал' },
   scales: { name: 'Doctor Scales', c: '#8a5a2b', av: [82, 64, 22], also: ['Scales', 'Скейлз', 'Скейлс'], role: 'панголин-реставратор' },
-  ida: { name: 'Old Ida', c: '#4e7a5c', av: [100, 80, 40], also: ['Ida', 'Ида'], role: 'старая черепаха, на ней плывёт музей' }
+  ida: { name: 'Old Ida', c: '#4e7a5c', av: [100, 80, 40], also: ['Ida', 'Ида'], role: 'старая черепаха, на ней плывёт музей' },
+  cinder: { name: 'Old Cinder', c: '#b04a0c', av: [100, 68, 52], also: ['Cinder', 'Синдер'], role: 'саламандра, машинист' },
+  bernard: { name: 'Bernard', c: '#76542c', av: [100, 62, 38], also: ['Бернард'], role: 'ленивец, едет на свадьбу сестры' },
+  prickett: { name: 'Mr Prickett', c: '#3c7030', av: [100, 84, 42], also: ['Prickett', 'Прикетт'], role: 'кактус, просит его не трогать' },
+  inkwell: { name: 'Mrs Inkwell', c: '#74408e', av: [100, 76, 44], also: ['Inkwell', 'Инквелл'], role: 'осьминожка, хозяйка вагона-ресторана' },
+  velour: { name: 'Countess Velour', c: '#17696f', av: [100, 62, 40], also: ['the Countess', 'The Countess', 'Countess', 'Velour', 'Велюр'], role: 'коза-графиня, ест не только еду' },
+  flitter: { name: 'Mr Flitter', c: '#96284c', av: [100, 146, 34], also: ['Flitter', 'Флиттер'], role: 'летучая мышь, часовщик, висит вниз головой' }
 };
 const NAMES = Object.entries(PEOPLE).flatMap(([id, p]) => [p.name, ...p.also].map(n => [n, id])).sort((a, b) => b[0].length - a[0].length);
 const NAME_OF = Object.fromEntries(NAMES), NAME_WORDS = new Set(NAMES.flatMap(n => n[0].split(' ')));
@@ -114,14 +120,33 @@ function typo(a, v) {
 const TRAPS = [
   [/\b(have|has|had|'ve|'d|haven't|hasn't|hadn't)\s+(not\s+|never\s+)?(came|went|ate|saw|spoke|took|gave|wrote|broke|fell|stole|knew|drank|swam|began|ran|sang|flew|forgot|chose|did)\b/i, 'После have и had нужна третья форма, а не вторая: came → come, went → gone, ate → eaten, spoke → spoken, took → taken.'],
   [/\b(have|has|had|haven't|hasn't|hadn't)\s+(not\s+|never\s+)?(eat|go|see|speak|take|give|write|break|fall|steal|know|stay|ask|tell|lock|find|follow|hear)\b/i, 'После have и had глагол стоит в третьей форме: stay → stayed, eat → eaten, find → found.'],
-  [/\b(would|should|could|might|must)\s+(not\s+)?(?!have\b|be\b)[a-z]+(ed|en)\b/i, 'Когда речь о прошлом, после would, should или must нужно have: would have stayed, must have come.'],
-  [/\b(did|didn't|does|doesn't|do|don't)\s+(not\s+)?((you|he|she|it|we|they|i|the \w+)\s+)?(went|saw|came|took|ate|spoke|stole|heard|found|knew|[a-z]+ed)\b/i, 'После did и didn’t глагол всегда в обычной форме: did you see, didn’t go.'],
-  [/\b(do|does|did)(n't| not)\s+[a-z]*[^s's]s\b/i, 'После don’t, doesn’t, didn’t глагол без -s: didn’t like.'],
+  [/\b(would|should|could|might|must)\s+(not\s+)?(?!have\b|be\b|open\b|listen\b|happen\b|often\b|even\b|then\b|need\b)[a-z]+(ed|en)\b/i, 'Когда речь о прошлом, после would, should или must нужно have: would have stayed, must have come.'],
+  [/\b(did|didn't|does|doesn't|do|don't)\s+(not\s+)?((you|he|she|it|we|they|i|the \w+)\s+)?(went|saw|came|took|ate|spoke|stole|heard|found|knew|brought|gave|told|kept|lost|(?!need\b|feed\b)[a-z]+ed)\b/i, 'После did и didn’t глагол всегда в обычной форме: did you see, didn’t go.'],
+  [/\b(do|does|did)(n't| not)\s+(?!always\b|this\b|us\b)[a-z]*[^s's]s\b/i, 'После don’t, doesn’t, didn’t глагол без -s: didn’t like.'],
   [/\bnobody\s+(didn't|did not|don't|doesn't|wasn't|haven't|hasn't)\b|\b(didn't|don't|doesn't|wasn't|can't|couldn't)\s+\w+\s+(nobody|nothing|nowhere)\b/i, 'В английском одно отрицание: nobody saw или didn’t see anybody.'],
   [/\bwas been\b|\bwere been\b/i, 'Was been не бывает. Нужно had been (до того момента) или просто was.'],
   [/\bheared\b/i, 'Hear – heard – heard, без e в середине.'],
   [/\bstollen\b|\bstolled\b/i, 'Steal – stole – stolen, с одной l.']
 ];
+// только для писем: частые ошибки, которые можно заметить без ИИ
+const LETTER_TRAPS = [
+  [/\bduring\s+(the\s+)?(\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|many|several|few|all)\s+[a-z]+/i, 'Сколько времени: for. «For forty years», «for an hour». During ставят перед событием: during the night.'],
+  [/\b(was|were|been)\s+(dis|des)app?ear+ed\b/i, 'Disappear бывает только без was и been: the hour disappeared, the hour had disappeared.'],
+  [/\bdesapp?ear\w*|\bdisapear\w*|\bdissap+ear\w*/i, 'Пишется disappear: dis + appear.'],
+  [/\bcreach\w+|\bcreture\w*/i, 'Пишется creature.'],
+  [/\bwhould\b|\bwoud\b|\bwold\b/i, 'Пишется would.'],
+  [/\bch[ie]+ting\b/i, 'Обманывать: cheating. От cheat, с ea.'],
+  [/\bwrong side\b/i, 'Не в ту сторону: the wrong way.'],
+  [/\bfor one time\b|\bin one time\b/i, 'Одновременно: at the same time.'],
+  [/\bwaved\s+(me|her|him|them|us)\b/i, 'Помахать кому-то: waved at her.'],
+  [/\bmore\s+[a-z]+er\b/i, 'Либо more, либо -er: faster, more beautiful.'],
+  [/\b(say|said)\s+(me|him|her|us|them)\b/i, 'Сказать кому-то: told me или said to me.'],
+  ...TRAPS
+];
+const letterTips = text => {
+  const v = text.replace(/[’‘`]/g, "'"), seen = new Set();
+  return LETTER_TRAPS.map(([re, tip]) => [(v.match(re) || [])[0], tip]).filter(([m]) => m && !seen.has(m.toLowerCase()) && seen.add(m.toLowerCase())).slice(0, 6);
+};
 
 /* ---------- звук ---------- */
 const canSpeak = 'speechSynthesis' in window;
@@ -149,7 +174,8 @@ function enter(c) {
   document.body.classList.toggle('world', !!c.world);
   document.body.classList.toggle('night', !!c.night);
   document.body.classList.toggle('plate', !!c.plate);
-  document.querySelector('meta[name=theme-color]').content = c.plate ? '#ece2c6' : c.night ? '#1f2742' : c.world ? '#dcd9b6' : '#bfe8ea';
+  document.body.classList.toggle('dusk', c.tone === 'dusk');
+  document.querySelector('meta[name=theme-color]').content = c.tone === 'dusk' ? '#dfe0dc' : c.plate ? '#ece2c6' : c.night ? '#1f2742' : c.world ? '#dcd9b6' : '#bfe8ea';
 }
 const img = (n, cls) => `<img class="${cls}" src="img/${n}.webp" alt="">`;
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
@@ -288,8 +314,10 @@ function sendLetter() {
   const t = cur.list[cur.i];
   cur.rec.done = true;
   save();
+  const tips = letterTips(cur.rec.text);
   app.innerHTML = `<section class="page split">${topBar()}${talk(ch.world ? t.who : 'thistle', 'happy', t.reply)}
     <div class="work"><h2 class="ask">Сравни своё письмо с примером</h2><div class="note"><b>Твоё письмо</b><span class="pre" lang="en">${esc(cur.rec.text)}</span></div>
+    ${tips.length ? `<div class="note hint tips"><b>Проверь эти места</b>${tips.map(([m, tip]) => `<p><u lang="en">${esc(m)}</u> ${tip}</p>`).join('')}</div>` : ''}
     <div class="note ok"><b>Пример</b><span class="pre" lang="en">${t.sample}</span></div>
     <button class="btn" data-act="end">Дальше</button><div class="row"><button class="link" data-act="ai">Скопировать для проверки в ИИ-чате</button></div></div></section>`;
 }
@@ -315,7 +343,7 @@ const RESULT = { first: 'сразу', second: 'со второй', fail: 'пов
 function end() {
   const c = ch, sc = ofStory(c), last = c === sc[sc.length - 1], more = c !== CHAPTERS[CHAPTERS.length - 1];
   const crew = c.world
-    ? Object.keys(c.pals).map((w, i) => `<div style="left:${[-2, 33, 68][i]}%;bottom:${[0, 14, 0][i]}px">${creature(w, 'happy')}</div>`).join('')
+    ? (c.crew || Object.keys(c.pals)).map((w, i) => `<div style="left:${[-2, 33, 68][i]}%;bottom:${[0, 14, 0][i]}px">${creature(w, 'happy')}</div>`).join('')
     : `<div style="left:-3%;bottom:52px">${creature('nutmeg', 'happy', true)}</div><div style="left:33%;bottom:74px">${creature('thistle', 'happy')}</div><div style="right:-2%;bottom:52px">${creature('dot', 'happy', true)}</div>
     <div style="left:12%;bottom:0;width:30%">${creature('pim', 'happy', true)}</div><div class="tea" style="left:48%">${teapot()}</div>`;
   const go = '<button class="btn" data-act="home">Следующая глава</button>', send = k => `<button class="btn${k}" data-act="share">Отправить результаты</button>`;
