@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@700&family=Nunito:wght@600;800&family=Cormorant+Garamond:ital,wght@1,700&family=Lora:wght@600;700&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@700&family=Nunito:wght@600;800&family=Cormorant+Garamond:ital,wght@1,700&family=Lora:wght@600;700&family=Handjet:wght@700&family=Onest:wght@600;700&family=Grenze+Gotisch:wght@900&display=swap">
 <style>
 /* VOICE игра для мамы
    IDEA книжка-игрушка, сшитая из фетра: лоскуты, стежки, пуговицы
@@ -262,6 +262,105 @@ dialog{width:520px;padding:30px}
 .say::before{left:50%;top:100%;margin:0 0 0 -10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
 }
 @media(min-width:900px) and (min-height:600px) and (orientation:landscape){.plate .say::before{border-right-color:transparent;border-top-color:#2e2219}}
+/* театр-шкатулка: 3D-сцена под страницей, тёмный зал, белая бумага, синие крестики */
+#gl3{position:fixed;inset:0;width:100%;height:100%;display:none;touch-action:none}
+#veil3{position:fixed;inset:0;background:#120b07;opacity:0;pointer-events:none;transition:opacity .26s;z-index:2}
+#veil3.on{opacity:1}
+body.three{--pine:#11174a;--ink:#11174a;--mint:#f4f4f1;--berry:#1636d6;--berry2:#0c1f8a;--sun:#1636d6;--soft:#565a7c;background:#120b07;font-family:Onest,Nunito,system-ui,sans-serif}
+.three:not(.flat3) #gl3{display:block}
+.three #veil3{display:block}
+.three #app{background:none;max-width:none;z-index:1;pointer-events:none}
+.three.flat3 #app{background:#f4f4f1;pointer-events:auto}
+.three .panel,.three .work,.three .top,.three .load3,.three .pal3,.three .side .say,.three .glade .top *{pointer-events:auto}
+.three h1,.three .pal3,.three .spk,.three dialog h2{font-family:Handjet,"Balsamiq Sans",monospace;font-weight:700}
+.three .say,.three .btn,.three .ask{font-family:Onest,Nunito,system-ui,sans-serif}
+.three h1{font-size:56px;line-height:.9;color:#fff}
+.three .work h1{color:var(--berry)}
+.three .btn,.three .btn.alt{border-radius:14px}
+.three .btn{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--berry)}
+.three .btn.alt{background:#fff;color:var(--pine);box-shadow:inset 0 0 0 2px var(--pine)}
+.three .btn:disabled{background:#9da3bd;box-shadow:none}
+.three .say,.three .note,.three textarea,.three .opt,.three .tile,.three .bk{background:#fff;border-radius:14px}
+.three textarea,.three .opt,.three .tile{border:2px solid var(--pine)}
+.three .bk{box-shadow:inset 0 0 0 2px var(--pine)}
+.three .built{border-color:var(--pine);border-radius:14px}
+.three .note{box-shadow:inset 0 0 0 2px #c9cbdc}
+.three .note.ok,.three .opt.good{background:#c9f0d6;border-color:#1c7a46}
+.three .note.hint{background:#ffefae;box-shadow:none}
+.three .note.ok{box-shadow:none}
+.three .note.letters{font:700 1.25em/1.5 ui-monospace,Menlo,monospace;letter-spacing:.06em}
+.three .opt.bad,.three .tile.bad{background:#f6dde6;border-color:#c99aac;color:#74455a}
+.three .prog i{background:#d3d6e2;border-radius:3px}
+.three .prog i.on{background:var(--berry);box-shadow:none}
+.three .list li{border-color:#c9cbdc}
+.three .av{background:#3a2618}
+.three dialog{background:#f4f4f1;border-radius:14px}
+.three .book.facts{background:#e4e7f4}
+.three .spk{font-size:1.25em;line-height:1}
+.three .load3 h1{font-size:38px;color:#f3e6cc}
+.pal3{position:absolute;left:0;top:0;border:0;border-radius:9px;padding:9px 13px 10px;background:#f4f4f1;color:var(--berry);font-size:22px;line-height:1;white-space:nowrap;box-shadow:0 3px 0 #00000055;transition:opacity .25s}
+@media(max-width:699px){.pal3{font-size:19px;padding:7px 10px 8px}}
+.pal3.done{background:#c9f0d6}
+.pal3.off{opacity:0;pointer-events:none!important}
+.three:not(.flat3) .home .panel{position:relative;background:#140d08;color:#fff}
+.three:not(.flat3) .home .panel::before,.three:not(.flat3) .split::after{content:"";position:absolute;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='20'%3E%3Cpath d='M7 1h6v6h6v6h-6v6H7v-6H1V7h6z' fill='%231636d6'/%3E%3Cpath d='M7 7h6v6H7z' fill='%23fff'/%3E%3C/svg%3E") 0 0/52px 20px repeat-x}
+.three:not(.flat3) .home .panel::before{left:0;right:0;top:-10px;height:20px}
+.three:not(.flat3) .home .panel .btn{box-shadow:0 0 0 2px #140d08,0 0 0 4px #ffe9c6}
+.three:not(.flat3) .home .panel .btn.alt{box-shadow:none}
+.three:not(.flat3) .home .panel .link{color:#ffe9c6}
+.three:not(.flat3) .home .panel .note{color:var(--ink)}
+.three .seek .glade .top{margin:calc(10px + env(safe-area-inset-top,0px)) 16px 0;padding:6px 12px;border-radius:14px;background:#f4f4f1}
+.three .seek .panel{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+.three .seek .who{display:grid;gap:4px}
+.three .seek #input,.three .seek #fb:empty{display:none}
+.three .seek .panel .row{gap:0 22px}
+.three .seek .panel:has(#fb>*) .who p{display:none}
+.three .seek .who .nm{color:#ffe9c6}
+.three .seek .ask{color:#fff}
+.three:not(.flat3) .split{position:relative;display:grid;grid-template:auto 40vh minmax(0,1fr)/minmax(0,1fr);gap:0;padding:0;overflow:hidden}
+.three:not(.flat3) .split::after{left:0;right:0;top:calc(40vh + 58px + env(safe-area-inset-top,0px));height:20px;margin-top:-10px;z-index:3}
+.three:not(.flat3) .split:not(:has(.top))::after{top:40vh}
+.three:not(.flat3) .split .top{grid-area:1/1;height:calc(58px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 20px 0;background:#f4f4f1}
+.three:not(.flat3) .split .side{grid-area:2/1;display:block;position:relative;height:auto;margin:0;padding:0;background:none;overflow:visible}
+.three:not(.flat3) .split .side:first-child{grid-area:1/1/3/2}
+.three:not(.flat3) .split .work{grid-area:3/1;display:flex;flex-direction:column;gap:16px;overflow-y:auto;background:#f4f4f1;padding:24px 20px calc(28px + env(safe-area-inset-bottom,0px))}
+.three:not(.flat3) .t3 .say{position:absolute;left:16px;right:16px;top:12px;max-width:none;padding:12px 16px}
+.three:not(.flat3) .t3 .say::before{left:50%;top:100%;margin:0 0 0 -11px;border:11px solid transparent;border-top-color:#fff;border-bottom:0}
+.flat3 .cr image{clip-path:circle(46%)}
+body.flat3.three #face::before{content:none}
+.three.flat3 .fog{background:#1d120b}
+.three.flat3 .home .glade{background:#1d120b}
+.three.flat3 .talk .fog .place{opacity:.35}
+@media(min-width:700px) and (min-height:600px){
+.three h1{font-size:76px}
+.three .work h1{font-size:58px}
+.pal3{font-size:26px}
+.three .load3 h1{font-size:48px}
+.three:not(.flat3) .split{grid-template:auto 42vh minmax(0,1fr)/minmax(0,1fr)}
+.three:not(.flat3) .split::after{top:calc(42vh + 76px + env(safe-area-inset-top,0px))}
+.three:not(.flat3) .split:not(:has(.top))::after{top:42vh}
+.three:not(.flat3) .split .top{height:calc(76px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 40px 0}
+.three:not(.flat3) .split .work{gap:20px;padding:34px max(40px,calc(50% - 330px)) 40px}
+.three:not(.flat3) .t3 .say{left:60px;right:60px;top:22px;padding:18px 24px}
+.three .seek .panel{padding:22px max(40px,calc(50% - 420px)) calc(22px + env(safe-area-inset-bottom,0px))}
+.three .seek .glade .top{margin:calc(18px + env(safe-area-inset-top,0px)) 40px 0}
+}
+@media(min-width:900px) and (min-height:600px) and (orientation:landscape){
+.three:not(.flat3) .split{grid-template:auto minmax(0,1fr)/42% minmax(0,1fr)}
+.three:not(.flat3) .split .side,.three:not(.flat3) .split .side:first-child{grid-area:1/1/3/2}
+.three:not(.flat3) .split .top{grid-area:1/2;padding:env(safe-area-inset-top,0px) 40px 0}
+.three:not(.flat3) .split .work{grid-area:2/2;padding:16px 44px 40px}
+.three:not(.flat3) .split .side:first-child+.work{padding-top:44px}
+.three:not(.flat3) .split::after,.three:not(.flat3) .split:not(:has(.top))::after{left:42%;right:auto;top:0;bottom:0;width:20px;height:auto;margin:0 0 0 -10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='52'%3E%3Cpath d='M7 1h6v6h6v6h-6v6H7v-6H1V7h6z' fill='%231636d6'/%3E%3Cpath d='M7 7h6v6H7z' fill='%23fff'/%3E%3C/svg%3E") 0 0/20px 52px repeat-y}
+.three:not(.flat3) .t3 .say{left:30px;right:34px;top:calc(30px + env(safe-area-inset-top,0px))}
+.three .seek .panel{grid-template:auto auto/minmax(0,1fr) minmax(0,1fr)!important;gap:14px 40px;align-items:start;padding:22px max(40px,calc(50% - 520px))}
+.three .seek .who{grid-area:1/1/3/2}
+.three .seek .ask{grid-area:1/2;font-size:24px}
+.three .seek .sound{grid-area:2/2}
+.three .seek #fb{grid-area:1/1/4/2;align-self:center}
+.three .seek .panel:has(#fb>*) .who{display:none}
+.three .seek #go{grid-area:3/2;align-self:center}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -274,6 +373,7 @@ dialog{width:520px;padding:30px}
 <script src="levels3.js"></script>
 <script src="levels4.js"></script>
 <script src="levels5.js"></script>
+<script src="levels6.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

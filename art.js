@@ -171,6 +171,8 @@ const FACES = {
   // Пим: всё такой же наивный
   moss: h => face(100, 114, h ? 'happy' : 'idle')
 };
+// у героев театра лица уже на снимках 3D-моделей
+for (const id of ['gloria', 'again', 'elsewhere', 'lumen', 'pins', 'footnote']) FACES[id] = () => '';
 const creature = (id, mood = 'idle', grown = false) => FACES[id]
   ? `<svg class="cr cr-${id}" viewBox="0 0 200 200" aria-hidden="true"><image href="img/who-${id === 'moss' ? 'pim' : id}.webp" width="200" height="200"/>${FACES[id](mood === 'happy')}</svg>`
   : `<svg class="cr cr-${id}" viewBox="0 0 200 200" aria-hidden="true">${BODY[id](mood, grown)}</svg>`;

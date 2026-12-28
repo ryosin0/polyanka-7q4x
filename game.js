@@ -35,7 +35,13 @@ const PEOPLE = {
   prickett: { name: 'Mr Prickett', c: '#3c7030', av: [100, 84, 42], also: ['Prickett', 'Прикетт'], role: 'кактус, просит его не трогать' },
   inkwell: { name: 'Mrs Inkwell', c: '#74408e', av: [100, 76, 44], also: ['Inkwell', 'Инквелл'], role: 'осьминожка, хозяйка вагона-ресторана' },
   velour: { name: 'Countess Velour', c: '#17696f', av: [100, 62, 40], also: ['the Countess', 'The Countess', 'Countess', 'Velour', 'Велюр'], role: 'коза-графиня, ест не только еду' },
-  flitter: { name: 'Mr Flitter', c: '#96284c', av: [100, 146, 34], also: ['Flitter', 'Флиттер'], role: 'летучая мышь, часовщик, висит вниз головой' }
+  flitter: { name: 'Mr Flitter', c: '#96284c', av: [100, 146, 34], also: ['Flitter', 'Флиттер'], role: 'летучая мышь, часовщик, висит вниз головой' },
+  gloria: { name: 'Dame Gloria', c: '#0b7a68', av: [100, 80, 37], also: ['Gloria', 'Глория'], role: 'жаба, прима театра' },
+  again: { name: 'Mr Again', c: '#8a5a00', av: [107, 69, 40], also: ['Эгейн'], role: 'попугай, повторяет чужие слова' },
+  elsewhere: { name: 'Miss Elsewhere', c: '#8d2f9c', av: [160, 77, 34], also: ['Elsewhere', 'Элсуэр'], role: 'хамелеон, всё время исчезает' },
+  lumen: { name: 'Old Lumen', c: '#2a4bc4', av: [99, 99, 44], also: ['Lumen', 'Люмен'], role: 'крот, осветитель' },
+  pins: { name: 'Mrs Pins', c: '#c04a0c', av: [100, 85, 46], also: ['Pins', 'Пинс'], role: 'дикобраз, костюмер' },
+  footnote: { name: 'Mr Footnote', c: '#a0154f', av: [100, 92, 38], also: ['Footnote', 'Футнот'], role: 'автор пьесы, похож на конверт' }
 };
 const NAMES = Object.entries(PEOPLE).flatMap(([id, p]) => [p.name, ...p.also].map(n => [n, id])).sort((a, b) => b[0].length - a[0].length);
 const NAME_OF = Object.fromEntries(NAMES), NAME_WORDS = new Set(NAMES.flatMap(n => n[0].split(' ')));
@@ -139,6 +145,8 @@ const LETTER_TRAPS = [
   [/\bwrong side\b/i, 'Не в ту сторону: the wrong way.'],
   [/\bfor one time\b|\bin one time\b/i, 'Одновременно: at the same time.'],
   [/\bwaved\s+(me|her|him|them|us)\b/i, 'Помахать кому-то: waved at her.'],
+  [/\bnobody\s+have\b/i, 'Nobody это «один»: nobody has seen, а о прошлом nobody had seen.'],
+  [/\b(found|saw|heard|noticed|wrote|opened|have)\s+(small|big|green|strange|old|new|white|black|beautiful|little|red|blue|heavy|wonderful)\s+(?!(and|but|or|small|big|green|strange|old|new|white|black|little|red|blue)\b)[a-z]*[abd-rt-z]\b/i, 'Похоже, не хватает a: found a green needle, heard a strange sound.'],
   [/\bmore\s+[a-z]+er\b/i, 'Либо more, либо -er: faster, more beautiful.'],
   [/\b(say|said)\s+(me|him|her|us|them)\b/i, 'Сказать кому-то: told me или said to me.'],
   ...TRAPS
@@ -175,14 +183,42 @@ function enter(c) {
   document.body.classList.toggle('night', !!c.night);
   document.body.classList.toggle('plate', !!c.plate);
   document.body.classList.toggle('dusk', c.tone === 'dusk');
-  document.querySelector('meta[name=theme-color]').content = c.tone === 'dusk' ? '#dfe0dc' : c.plate ? '#ece2c6' : c.night ? '#1f2742' : c.world ? '#dcd9b6' : '#bfe8ea';
+  document.body.classList.toggle('three', !!c.three);
+  if (!c.three && V3) V3.stop();
+  document.querySelector('meta[name=theme-color]').content = c.three ? '#140d08' : c.tone === 'dusk' ? '#dfe0dc' : c.plate ? '#ece2c6' : c.night ? '#1f2742' : c.world ? '#dcd9b6' : '#bfe8ea';
 }
 const img = (n, cls) => `<img class="${cls}" src="img/${n}.webp" alt="">`;
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
 
+/* ---------- 3D-театр: грузится только для этой истории ---------- */
+let V3; // undefined: ещё не грузили, null: на этом устройстве не вышло, показываем картинки
+const KEYS = {
+  roof: ['The key is on the roof, next to the big crystal.', 'На крыше, рядом с большим кристаллом'], under: ['The key is under the stage.', 'Под сценой'],
+  ladder: ['The key is behind the stage, next to the ladder.', 'За сценой, рядом с лестницей'], costumes: ['The key is behind the stage, under the costumes.', 'За сценой, под костюмами'],
+  stage: ['The key is on the stage, next to the white trees.', 'На сцене, рядом с белыми деревьями'], front: ['The key is between the stage and the audience.', 'Между сценой и зрителями'], behind: ['The key is behind the audience.', 'За спинами зрителей']
+};
+function load3d() {
+  load3d.on = true;
+  app.innerHTML = '<section class="page mid load3"><h1>Поднимаем занавес…</h1></section>';
+  const cv = document.createElement('canvas'); cv.id = 'gl3'; document.body.prepend(cv);
+  const again = () => (cur ? task() : home()), clear = () => { if (V3) V3.stop(); cv.remove(); document.querySelectorAll('#veil3').forEach(x => x.remove()); };
+  const fail = () => { clear(); V3 = null; document.body.classList.add('flat3'); again(); };
+  // айпад может отобрать 3D, пока приложение свёрнуто: поднимаем занавес заново, а после третьего раза оставляем картинки
+  const lost = () => { if ((load3d.lost = (load3d.lost || 0) + 1) > 3) return fail(); clear(); V3 = undefined; load3d.on = false; if (ch.three) load3d(); };
+  Promise.race([import('./stage3d.js').then(m => m.start(cv)), new Promise((_, no) => setTimeout(no, 45000))]).then(v => { V3 = v; V3.lost = lost; again(); }).catch(fail);
+}
+// после каждой отрисовки: кого или что показывать в 3D
+function sync3() {
+  if (!ch.three || !V3) return;
+  const face = $('.t3'), stage = $('.th3') || $('.home .glade');
+  if (face) return V3.talk(face.dataset.who, face);
+  const c = ch, t = cur && cur.list && cur.list[cur.i], seek = !!$('.seek');
+  V3.theatre({ node: stage, top: seek ? $('.top').getBoundingClientRect().bottom : $('.home') ? 34 : 0, scene: c.scene, keep: seek, finale: !!$('.th3') && c.finale, keys: seek ? k => ACT.key(k) : null, pick: seek ? null : w => { if (!cur && c.pals[w]) ACT.pal({ dataset: { who: w } }); } });
+}
 function home() {
   cur = null;
   enter(chapter());
+  if (ch.three && V3 === undefined) return load3d.on || load3d();
   const c = ch, P = palsOf(c), n = c.tasks.filter(isDone).length, all = n === c.tasks.length;
   const next = Object.keys(P).find(w => !ofPal(c, w).every(isDone)), fin = c.tasks.find(t => isFin(t) && !isDone(t));
   const pals = Object.keys(P).map(w => {
@@ -193,13 +229,15 @@ function home() {
     : c.world ? `Глава ${ofStory(c).indexOf(c) + 1} из ${ofStory(c).length}, пройдено ${n} из ${c.tasks.length}` : `Выросло цветов: ${n} из ${c.tasks.length}`;
   const btn = all ? ['end', 'Посмотреть результаты'] : next ? ['pal', P[next].cta] : ['fin', fin.type === 'choice' ? 'Решить, что дальше' : 'Написать письмо'];
   const near = next && P[next], hard = due().length;
-  const view = c.plate ? `<div class="fog"></div><div class="stage">${img('place-' + c.world, 'place')}${pals}</div>`
+  const view = c.three && V3 ? Object.keys(P).map(w => `<button class="pal3${ofPal(c, w).every(isDone) ? ' done' : ''}" data-act="pal" data-who="${w}">${P[w].name}</button>`).join('')
+    : c.plate || c.three ? `<div class="fog"></div><div class="stage">${img('place-' + c.world, 'place')}${pals}</div>`
     : c.world
     ? `<div class="fog"></div>${img('islet', 'islet a')}${img('islet', 'islet b')}<div class="stage">${img('place-' + c.world, 'place')}${pals}<div class="walker" style="left:${near ? near.x + (near.x > 50 ? -11 : 25) : 44}%;bottom:${near ? near.y - 3 : 12}%">${creature('moss', 'idle')}</div></div>`
     : scene(n) + pals;
   app.innerHTML = `<section class="home"><div class="glade">${view}<header><h1>${c.title}</h1></header></div>
     <div class="panel"><p>${text}</p><button class="btn" data-act="${btn[0]}" data-who="${next || ''}">${btn[1]}</button>
     ${installed && !hard && !hasBook() ? '' : `<div class="row">${hasBook() ? `<button class="link" data-act="book">${bookName()}</button>` : ''}${hard ? `<button class="link" data-act="echo">Повторить трудное: ${hard}</button>` : ''}${installed ? '' : '<button class="link" data-act="install">Поставить иконкой на экран</button>'}</div>`}</div></section>`;
+  sync3();
 }
 function start(who) {
   const list = ofPal(ch, who), left = list.filter(t => !isDone(t));
@@ -212,7 +250,7 @@ const topBar = () => {
     <div class="prog" role="img" aria-label="${n} из ${all}">${Array.from({ length: all }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</div>${hasBook() ? `<button class="bk" data-act="book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2H6zM6 3v18M9.500 8h6M9.500 12h6" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>Блокнот</button>` : ''}</div>`;
 };
 const backdrop = (w = ch.world) => w ? `<div class="fog">${img('place-' + w, 'place')}</div>` : scene(0, false);
-const talk = (who, mood, say) => `<div class="talk side">${backdrop()}<div id="face">${creature(who, mood, ofPal(ch, who).every(isDone))}</div><p class="say" lang="en">${ch.world && PEOPLE[who] ? `<span class="spk">${chip(who, PEOPLE[who].name)}</span>` : ''}${nm(say)}</p></div>`;
+const talk = (who, mood, say) => ch.three && V3 ? `<div class="talk side t3" data-who="${who}"><p class="say" lang="en"><span class="spk">${chip(who, PEOPLE[who].name)}</span>${nm(say)}</p></div>` : `<div class="talk side">${backdrop()}<div id="face">${creature(who, mood, ofPal(ch, who).every(isDone))}</div><p class="say" lang="en">${ch.world && PEOPLE[who] ? `<span class="spk">${chip(who, PEOPLE[who].name)}</span>` : ''}${nm(say)}</p></div>`;
 const typing = 'autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" lang="en"';
 
 /* фраза из готовых слов */
@@ -235,23 +273,34 @@ function task() {
   cur.tiles = null;
   if (t.type === 'letter') return letter(t);
   if (t.type === 'choice') return choice(t);
+  if (t.type === 'find' && V3) return seek(t);
   cur.rec = cur.practice ? { tries: [] } : S.log[t.id] || (S.log[t.id] = { tries: [] });
   const sound = t.audio ? `<div class="sound"><button class="btn alt" data-act="play" data-rate=".95">Послушать</button><button class="btn alt" data-act="play" data-rate=".65">Медленнее</button></div>` : '';
   const clue = t.text ? `<p class="note clue" lang="en">${nm(t.text)}</p>` : '';
   const line = t.pre ? `<p class="line" lang="en">${t.pre} <span class="gap"></span> ${t.post || ''}</p>` : '';
+  if (t.type === 'find') Object.assign(t, { options: [t.key, ...Object.keys(KEYS).filter(k => k !== t.key).slice(0, 3)].map(k => KEYS[k][1]) }); // запасной вид без 3D
   const order = (t.options || []).map((_, i) => i);
-  const input = t.type === 'pick' ? `<div class="opts" lang="en">${(ch.world ? shuffle(order) : order).map(i => `<button class="opt" data-act="pick" data-i="${i}">${nm(t.options[i])}</button>`).join('')}</div>`
+  const input = t.type === 'pick' || t.type === 'find' ? `<div class="opts" lang="en">${(ch.world ? shuffle(order) : order).map(i => `<button class="opt" data-act="pick" data-i="${i}">${nm(t.options[i])}</button>`).join('')}</div>`
     : t.type === 'fix' ? `<p class="fix" lang="en">${t.line.split(' ').map(w => `<button class="tile" data-act="fix"${w.includes('[') ? ' data-ok="1"' : ''}>${w.replace(/[[\]]/g, '')}</button>`).join('')}</p>`
     : t.type === 'tiles' ? tileBox(t)
     : `<textarea id="answer" rows="1" enterkeyhint="done" aria-label="Твой ответ" placeholder="${t.type === 'gap' ? 'одно слово' : t.pre ? 'продолжи фразу' : 'вся фраза'}" ${typing}></textarea>`;
-  const tap = t.type === 'pick' || t.type === 'fix', help = t.type === 'write' || (t.type === 'gap' && t.more);
+  const tap = /pick|fix|find/.test(t.type), help = t.type === 'write' || (t.type === 'gap' && t.more);
   app.innerHTML = `<section class="page split">${topBar()}${talk(t.who, t.who === 'pim' ? 'sad' : 'idle', t.say)}
     <div class="work">${clue}<h2 class="ask">${nm(t.ask)}</h2>${sound}${line}<div id="input">${input}</div><div id="fb" aria-live="polite"></div>
     <div id="go">${tap ? '' : '<button class="btn" data-act="check">Проверить</button>'}
-    <div class="row">${t.audio && t.type === 'pick' ? '<button class="link" data-act="text">Показать текст</button>' : ''}${help ? '<button class="link" data-act="help">Собрать из слов</button>' : ''}<button class="link" data-act="skip">Не знаю</button></div></div></div></section>`;
+    <div class="row">${t.audio && /pick|find/.test(t.type) ? '<button class="link" data-act="text">Показать текст</button>' : ''}${help ? `<button class="link" data-act="${ch.ladder ? 'letters">Первые буквы' : 'help">Собрать из слов'}</button>` : ''}<button class="link" data-act="skip">Не знаю</button></div></div></div></section>`;
   if (cur.tiles) drawTiles();
+  sync3();
 }
-const mood = m => { const f = $('#face'); if (f) f.innerHTML = creature(cur.list[cur.i].who, m, false); };
+// задание на 3D-сцене: послушай, поверни театр и найди нужный ключ
+function seek(t) {
+  cur.rec = cur.practice ? { tries: [] } : S.log[t.id] || (S.log[t.id] = { tries: [] });
+  app.innerHTML = `<section class="home seek"><div class="glade">${topBar()}</div><div class="panel"><div class="who"><span class="spk" lang="en">${chip(t.who, PEOPLE[t.who].name)}</span><p lang="en">${nm(t.say)}</p></div>
+    <h2 class="ask">${t.ask}</h2><div class="sound"><button class="btn alt" data-act="play" data-rate=".95">Послушать</button><button class="btn alt" data-act="play" data-rate=".65">Медленнее</button></div>
+    <div id="input"></div><div id="fb" aria-live="polite"></div><div id="go"><div class="row"><button class="link" data-act="text">Показать текст</button><button class="link" data-act="skip">Не знаю</button></div></div></div></section>`;
+  sync3();
+}
+const mood = m => { if (ch.three && V3 && m === 'happy' && !$('.seek')) V3.happy(); const f = $('#face'); if (f) f.innerHTML = creature(cur.list[cur.i].who, m, false); };
 function miss(near, said, tip) {
   const t = cur.list[cur.i];
   save();
@@ -273,7 +322,8 @@ function finish(ok) {
   $('.prog i:not(.on)')?.classList.add('on');
   app.querySelectorAll('#answer,#input button').forEach(b => { b.disabled = true; });
   app.querySelectorAll('.opt').forEach(o => o.classList.toggle('good', +o.dataset.i === (t.right || 0)));
-  const full = t.type === 'pick' ? '' : `<span class="right" lang="en">${nm(t.type === 'fix' ? t.line.replace(/\[.*?\]/, `<u>${t.good}</u>`) : [t.pre, t.show, t.post].filter(Boolean).join(' '))}</span>`;
+  if (t.type === 'find' && V3) V3.reveal(t.key);
+  const full = /pick|find/.test(t.type) ? '' : `<span class="right" lang="en">${nm(t.type === 'fix' ? t.line.replace(/\[.*?\]/, `<u>${t.good}</u>`) : [t.pre, t.show, t.post].filter(Boolean).join(' '))}</span>`;
   $('#fb').innerHTML = `<div class="note${ok ? ' ok' : ''}"><b>${typoed ? 'Засчитано! Только проверь, как пишется:' : ok ? 'Верно!' : 'Запомним на будущее:'}</b>${full}<span>${nm(t.why)}</span>${t.audio ? `<span lang="en">“${nm(t.audio)}”</span>` : ''}</div>`;
   const links = [!ok && !cur.practice && /write|gap|tiles/.test(t.type) && r.tries.length ? '<button class="link" data-act="dispute">Мой ответ тоже верный</button>' : '',
     !cur.practice && clues().some(k => k.after === t.id) ? '<button class="link" data-act="book">В блокноте новая запись</button>' : ''].join('');
@@ -286,12 +336,14 @@ function forward() {
   if (cur.practice) return home();
   if (cur.fin) return end();
   const p = palsOf(ch)[cur.who];
+  if (ch.three && V3) { app.innerHTML = `<section class="page split">${talk(cur.who, 'happy', p.bye)}<div class="work"><h1>${nm(p.head)}</h1><button class="btn" data-act="home">Дальше</button></div></section>`; sync3(); return V3.happy(); }
   app.innerHTML = `<section class="page mid">${creature(cur.who, 'happy', true)}<h1>${nm(p.head)}</h1><p lang="en">${nm(p.bye)}</p><button class="btn" data-act="home">Дальше</button></section>`;
 }
 function choice(t) {
   cur.rec = S.log[t.id] || (S.log[t.id] = { tries: [] });
   app.innerHTML = `<section class="page split">${topBar()}${talk(t.who, 'idle', t.say)}<div class="work"><h2 class="ask">Неправильного ответа нет. Что выберешь?</h2>
     <div class="opts" id="input" lang="en">${t.options.map((o, i) => `<button class="opt" data-act="choose" data-i="${i}">${nm(o[0])}</button>`).join('')}</div><div id="fb" aria-live="polite"></div><div id="go"></div></div></section>`;
+  sync3();
 }
 
 /* ---------- письмо ---------- */
@@ -302,6 +354,7 @@ function letter(t) {
     ${t.starts ? `<div class="tiles" lang="en">${t.starts.map(x => `<button class="tile" data-act="begin">${x}</button>`).join('')}</div>` : ''}<textarea id="answer" class="big" aria-label="Письмо" ${typing}>${esc(cur.rec.text || t.start)}</textarea>
     <div class="checks" id="checks"></div><button class="btn" id="post" data-act="send">Отправить письмо</button></div></section>`;
   letterChecks();
+  sync3();
 }
 function letterChecks() {
   const t = cur.list[cur.i], v = $('#answer').value, n = words(v);
@@ -320,6 +373,7 @@ function sendLetter() {
     ${tips.length ? `<div class="note hint tips"><b>Проверь эти места</b>${tips.map(([m, tip]) => `<p><u lang="en">${esc(m)}</u> ${tip}</p>`).join('')}</div>` : ''}
     <div class="note ok"><b>Пример</b><span class="pre" lang="en">${t.sample}</span></div>
     <button class="btn" data-act="end">Дальше</button><div class="row"><button class="link" data-act="ai">Скопировать для проверки в ИИ-чате</button></div></div></section>`;
+  sync3();
 }
 
 /* ---------- блокнот сыщика ---------- */
@@ -347,11 +401,12 @@ function end() {
     : `<div style="left:-3%;bottom:52px">${creature('nutmeg', 'happy', true)}</div><div style="left:33%;bottom:74px">${creature('thistle', 'happy')}</div><div style="right:-2%;bottom:52px">${creature('dot', 'happy', true)}</div>
     <div style="left:12%;bottom:0;width:30%">${creature('pim', 'happy', true)}</div><div class="tea" style="left:48%">${teapot()}</div>`;
   const go = '<button class="btn" data-act="home">Следующая глава</button>', send = k => `<button class="btn${k}" data-act="share">Отправить результаты</button>`;
-  app.innerHTML = `<section class="page split"><div class="party side">${c.world ? backdrop(c.endWorld) : scene(0)}<div class="crew">${crew}</div></div>
+  app.innerHTML = `<section class="page split">${c.three && V3 ? '<div class="party side th3"></div>' : `<div class="party side">${c.world ? backdrop(c.endWorld) : scene(0)}<div class="crew">${crew}</div></div>`}
     <div class="work"><h1>${last && sc.length > 1 ? 'История раскрыта!' : 'Глава пройдена!'}</h1><p>${nm(c.outro) || 'Чайник прощён, все пьют чай. Но с этим чайником что-то нечисто…'}</p>
     ${last ? '<p>Отправь результаты, и следующую историю сделают специально под тебя.</p>' + send('') : go}
     <ul class="list">${c.tasks.filter(t => !isFin(t)).map(t => `<li><span>${t.topic}</span><span>${RESULT[(S.log[t.id] || {}).result] || ''}</span></li>`).join('')}</ul>
     ${last ? `<button class="btn alt" data-act="home">${more ? 'К новой истории' : 'На главный экран'}</button>` : send(' alt')}</div></section>`;
+  sync3();
 }
 function report() {
   const begun = CHAPTERS.filter(c => c.tasks.some(isDone)), st = (begun[begun.length - 1] || {}).story, list = begun.filter(c => c.story === st);
@@ -359,7 +414,7 @@ function report() {
     const r = S.log[t.id] || { tries: [] };
     if (t.type === 'letter') return `${i + 1}. Письмо:\n${r.text || ''}`;
     if (t.type === 'choice') return `${i + 1}. Выбор: ${r.done ? t.options[r.choice][0] : 'не дошла'}`;
-    const extra = [r.tries.length ? 'ответы: ' + r.tries.join(' / ') : '', r.help ? 'собирала из слов' : '', r.plays ? `слушала раз: ${r.plays}` : '', r.text ? 'открывала текст' : '', r.skip ? 'нажала «не знаю»' : '', r.typo ? 'с опечаткой' : '', r.again === true ? 'потом повторила верно' : ''].filter(Boolean).join('; ');
+    const extra = [r.tries.length ? 'ответы: ' + r.tries.join(' / ') : '', r.letters && !r.help ? 'смотрела первые буквы' : '', r.help ? 'собирала из слов' : '', r.plays ? `слушала раз: ${r.plays}` : '', r.text ? 'открывала текст' : '', r.skip ? 'нажала «не знаю»' : '', r.typo ? 'с опечаткой' : '', r.again === true ? 'потом повторила верно' : ''].filter(Boolean).join('; ');
     return `${i + 1}. [${t.lvl}] ${t.topic}: ${RESULT[r.result] || 'не пройдено'}${extra ? ` (${extra})` : ''}`;
   })].join('\n')).join('\n\n');
 }
@@ -390,10 +445,22 @@ async function install() {
 const ACT = {
   home, end, share, install, forward, book,
   close: () => dlg.close(),
-  pal: b => start(b.dataset.who),
+  pal: async b => { if (ch.three && V3) await V3.fly(b.dataset.who); start(b.dataset.who); },
   fin: () => { cur = { fin: true, list: ch.tasks.filter(t => isFin(t) && !isDone(t)), i: 0 }; task(); },
   echo: () => { cur = { practice: true, echo: true, list: due(), i: 0 }; task(); },
   tile: b => { const i = +b.dataset.i, k = cur.built.indexOf(i); k < 0 ? cur.built.push(i) : cur.built.splice(k, 1); drawTiles(); },
+  key: k => {
+    const t = cur.list[cur.i]; if (cur.rec.done || !$('.seek') || $('[data-act=forward]')) return;
+    if (k === t.key) return finish(true);
+    cur.rec.tries.push(KEYS[k][0].replace('The key is ', ''));
+    miss(false, KEYS[k][0].replace('The key', 'This key'));
+  },
+  // подсказка по ступенькам: сначала первые буквы, и только потом готовые слова
+  letters: b => {
+    const t = cur.list[cur.i]; cur.rec.letters = true;
+    $('#fb').innerHTML = `<div class="note letters" lang="en">${t.show.split(' ').map(w => { const l = w.replace(/[^\p{L}’']/gu, ''); return l[0] + '·'.repeat(Math.max(0, l.length - 1)); }).join('  ')}</div>`;
+    b.dataset.act = 'help'; b.textContent = 'Собрать из слов';
+  },
   help: b => { cur.rec.help = true; $('#input').innerHTML = tileBox(cur.list[cur.i]); drawTiles(); b.remove(); },
   fix: b => {
     if (b.dataset.ok) return finish(true);
@@ -451,7 +518,7 @@ app.addEventListener('input', e => {
   e.target.style.height = e.target.scrollHeight + 4 + 'px';
 });
 
-addEventListener('resize', () => { if ($('.home')) home(); });
+addEventListener('resize', () => { if ($('.home:not(.seek)')) home(); });
 
 home();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
